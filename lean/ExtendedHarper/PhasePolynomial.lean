@@ -1,6 +1,6 @@
-import ExtendedHarper.OrbitFejer
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Algebra.Polynomial.Degree.Lemmas
+import ExtendedHarper.OrbitFejer
 
 /-! Bounded Laurent degree, encoded by clearing negative powers with a
 unit-modulus monomial. This presentation is convenient for counting roots. -/
@@ -114,20 +114,6 @@ theorem PhasePolynomial.conj {d : ℕ} {F : 𝕋 → ℂ} (h : PhasePolynomial d
   rw [hsum,hs,map_mul,map_pow,hiz,← mul_assoc,pow_mul_inv_pow_eq hz (by omega : d ≤ 2*d),
     show 2*d-d=d by omega]
 
-theorem PhasePolynomial.translate {d : ℕ} {F : 𝕋 → ℂ} (h : PhasePolynomial d F)
-    (ψ : 𝕋) : PhasePolynomial d (fun θ => F (θ+ψ)) := by
-  obtain ⟨p,hp,he⟩ := h
-  let q := Polynomial.C (w ψ)*X
-  have hq : q.natDegree ≤ 1 := (natDegree_C_mul_le ..).trans natDegree_X.le
-  refine ⟨Polynomial.C (((w ψ)^d)⁻¹) * p.comp q,
-    (natDegree_C_mul_le ..).trans (natDegree_comp_le.trans (by
-      simpa only [mul_one] using mul_le_mul' hp hq)), fun θ => ?_⟩
-  have hw : w (θ+ψ) = w θ*w ψ := by
-    simp only [fourier_one,AddCircle.toCircle_add,Circle.coe_mul]
-  have hqeval : q.eval (w θ) = w (θ+ψ) := by rw [show q = Polynomial.C (w ψ)*X from rfl,eval_mul,eval_C,eval_X,hw,mul_comm]
-  rw [eval_mul,eval_C,eval_comp,hqeval,he,hw,mul_pow]
-  field_simp [phaseCharacter_ne_zero ψ]
-
 theorem PhasePolynomial.zero_bound {d : ℕ} {F : 𝕋 → ℂ} (h : PhasePolynomial d F) :
     (∀ θ, F θ = 0) ∨ ∃ Z : Finset 𝕋, Z.card ≤ 2*d ∧ ∀ θ, F θ = 0 → θ ∈ Z := by
   classical
@@ -154,5 +140,4 @@ theorem PhasePolynomial.zero_bound {d : ℕ} {F : 𝕋 → ℂ} (h : PhasePolyno
       suffices w θ ∈ p.roots.toFinset by simpa [Z]
       rw [Multiset.mem_toFinset,mem_roots hz,IsRoot,he,hθ,mul_zero]
 
-#print axioms PhasePolynomial.zero_bound
 end ExtendedHarper

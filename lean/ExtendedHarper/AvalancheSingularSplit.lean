@@ -1,5 +1,5 @@
-import ExtendedHarper.JacobiCocycleEstimates
 import Mathlib.Analysis.Matrix.PosDef
+import ExtendedHarper.JacobiCocycleEstimates
 
 /-! A two-dimensional singular-direction split for the complex avalanche
 principle. In determinant modulus one the error is exactly the reciprocal
@@ -155,19 +155,6 @@ theorem matrix_two_vecMulVec_norm (u v : Fin 2 → ℂ) :
     rw [Matrix.coe_toEuclideanCLM_eq_toEuclideanLin, ← h, LinearEquiv.apply_symm_apply]
   rw [Matrix.cstar_norm_def,he,InnerProductSpace.norm_rankOne]
 
-#print axioms matrix_two_singular_split
-#print axioms matrix_two_vecMulVec_norm
-
-theorem matrix_two_vecMulVec_mul_norm (u v w x : Fin 2 → ℂ) :
-    ‖(vecMulVec u v : M₂) * vecMulVec w x‖ =
-      ‖v ⬝ᵥ w‖ * ‖(vecMulVec u x : M₂)‖ := by
-  rw [vecMulVec_mul_vecMulVec]
-  have hh : vecMulVec u ((v ⬝ᵥ w) • x) = (v ⬝ᵥ w) • vecMulVec u x := by
-    ext i j
-    simp only [vecMulVec_apply,Pi.smul_apply,Matrix.smul_apply,smul_eq_mul]
-    ring
-  rw [hh,norm_smul]
-
 theorem avalanche_adjacent_error (A B R S E F : M₂) {η : ℝ} (hη : 0 ≤ η) (hη' : η ≤ 1)
     (hA : A = R + E) (hB : B = S + F) (hR : ‖R‖ = ‖A‖) (hS : ‖S‖ = ‖B‖)
     (hE : ‖E‖ ≤ η * ‖A‖) (hF : ‖F‖ ≤ η * ‖B‖) :
@@ -192,8 +179,6 @@ theorem avalanche_adjacent_error (A B R S E F : M₂) {η : ℝ} (hη : 0 ≤ η
       calc
         _ = (2*η+η*η)*(‖A‖*‖B‖) := by ring
         _ ≤ _ := mul_le_mul_of_nonneg_right (by linarith) (mul_nonneg (norm_nonneg _) (norm_nonneg _))
-
-#print axioms avalanche_adjacent_error
 
 /-- The leading rank-one product telescopes exactly: the adjacent
 overlaps are the only possible losses. The outer factors need not
@@ -225,8 +210,6 @@ theorem avalanche_rankOne_chain_norm (u v : ℕ → Fin 2 → ℂ)
     rw [show avalancheProduct R (n+1) = R n * avalancheProduct R n by rfl, ← mul_assoc,ht,Finset.prod_range_succ]
     rw [mul_comm ‖R (n+1) * R n‖]
     exact congrArg (fun a => a * ‖R (n+1) * R n‖) ih
-
-#print axioms avalanche_rankOne_chain_norm
 
 /-- In any term of the expansion, retain every principal overlap whose
 two neighbouring positions were not replaced by errors. -/
@@ -274,8 +257,6 @@ theorem avalanche_masked_product_norm (u v : ℕ → Fin 2 → ℂ) (E : ℕ →
     rw [Finset.prod_range_succ w (n+1),Finset.prod_range_succ b n]
     ring
 
-#print axioms avalanche_masked_product_norm
-
 theorem avalancheProduct_congr {A B : ℕ → M₂} {n : ℕ} (h : ∀ k < n, A k = B k) :
     avalancheProduct A n = avalancheProduct B n := by
   induction n with
@@ -321,8 +302,6 @@ theorem avalancheProduct_sum_powerset (R E : ℕ → M₂) (n : ℕ) :
       apply avalancheProduct_congr
       intro k hk
       simp [Q,ne_of_lt hk]
-
-#print axioms avalancheProduct_sum_powerset
 
 private theorem avalanche_masked_overlap_bound (a : ℕ → ℝ) (S : Finset ℕ) (n : ℕ)
     {γ : ℝ} (hγ : 0 < γ) (hγ1 : γ ≤ 1) (ha : ∀ k < n, γ ≤ a k) :
@@ -381,7 +360,6 @@ private theorem avalanche_masked_overlap_bound (a : ℕ → ℝ) (S : Finset ℕ
       intro k _
       by_cases hk : k ∈ S <;> simp [r,hk]
 
-
 private theorem avalanche_masked_term_bound (u v : ℕ → Fin 2 → ℂ) (E : ℕ → M₂)
     (hR : ∀ k, ‖(vecMulVec (u k) (v k) : M₂)‖ = 1) (n : ℕ)
     {γ η : ℝ} (hγ : 0 < γ) (hγ1 : γ ≤ 1)
@@ -427,7 +405,6 @@ private theorem avalanche_masked_term_bound (u v : ℕ → Fin 2 → ℂ) (E : �
       rw [← Finset.prod_subset hs (fun k _ h => ite_eq_right h)]
       exact (Finset.prod_congr rfl (fun k hk => ite_eq_left hk)).trans (Finset.prod_const _)
 
-
 /-- Relative norm control by the binomial sum over nonempty error masks. -/
 theorem avalanche_product_error (u v : ℕ → Fin 2 → ℂ) (E : ℕ → M₂)
     (hR : ∀ k, ‖(vecMulVec (u k) (v k) : M₂)‖ = 1) (n : ℕ)
@@ -465,8 +442,6 @@ theorem avalanche_product_error (u v : ℕ → Fin 2 → ℂ) (E : ℕ → M₂)
       exact avalanche_masked_term_bound u v E hR n hγ hγ1 hE ha S
         (Finset.mem_powerset.mp (Finset.mem_of_mem_erase hs))
     _ = _ := by rw [← Finset.mul_sum,hpartition,hbin,Finset.card_empty,pow_zero]
-
-#print axioms avalanche_product_error
 
 private theorem avalanche_log_diff_le {x y m : ℝ} (hm : 0 < m) (hx : m ≤ x) (hy : m ≤ y) :
     |Real.log x - Real.log y| ≤ |x-y| / m := by
@@ -549,5 +524,4 @@ theorem avalanche_normalized_log_estimate (A : ℕ → M₂) (u v : ℕ → Fin 
       ring
     _ ≤ _ := (abs_add_le _ _).trans (add_le_add hlog (hlogR ▸ hsum))
 
-#print axioms avalanche_normalized_log_estimate
 end ExtendedHarper

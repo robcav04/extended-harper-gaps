@@ -1,6 +1,6 @@
-import ExtendedHarper.GapJointSemicontinuity
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.Convex.Deriv
+import ExtendedHarper.GapJointSemicontinuity
 
 /-! The unique interior gap maximum and its vacancy state. -/
 
@@ -48,7 +48,7 @@ theorem gapPotential_has_positive_excess {H : PlaneOperator} (hH : IsSelfAdjoint
   simp only [smul_eq_mul] at hh
   linarith only [hh,hfloor a ha,hfloor b hb]
 
-/-- Manuscript §5: at either spectral endpoint the spectral floor and upper
+/-- Proposition 5.1, Step 1: at either endpoint of a gap, Theorem 4.1 and upper
 semicontinuity squeeze the potential to its endpoint value from inside. -/
 theorem gapSitePotential_endpoint_limit {H : PlaneOperator} (hH : IsSelfAdjoint H)
     {l r U₀ E : ℝ}
@@ -146,34 +146,4 @@ theorem gapSitePotential_unique_interior_max {H : PlaneOperator} (hH : IsSelfAdj
   refine ⟨E,⟨hint,hmax,hpos,hz⟩,fun F hF => ?_⟩
   exact (planeRealGreen_strictAntiOn_gap hH hgap).injOn hF.1 hint (by rw [hF.2.2.2,hz])
 
-#print axioms gapSitePotential_endpoint_limit
-#print axioms gapSitePotential_continuousOn_closed_gap
-#print axioms gapSitePotential_unique_interior_max
-
-theorem restoringGap_maximum_and_vacancy {α C D x y s : ℝ} (hα : Irrational α)
-    (hC : 0 < C) (hD : |D| ≤ C) (hx : |x| ≤ C+D) (hy : |y| ≤ C+D) (hs : s ∈ Icc 0 1)
-    {l r : ℝ} (hlr : l < r) :
-    let t := restoringHops C D x y s
-    let H := hamiltonian α t
-    let U := siteLogPotential (siteEnergyMeasure H (hamiltonian_selfAdjoint α t))
-    (l : ℂ) ∈ spectrum ℂ H → (r : ℂ) ∈ spectrum ℂ H →
-    (∀ u ∈ Ioo l r, (u : ℂ) ∉ spectrum ℂ H) →
-    ∃! E : ℝ, E ∈ Ioo l r ∧ IsMaxOn U (Icc l r) E ∧
-      (Real.log C : EReal) < U E ∧ ∃ v : Plane, PlaneVacancyMode H (E : ℂ) v := by
-  let t := restoringHops C D x y s
-  let H := hamiltonian α t
-  let hH := hamiltonian_selfAdjoint α t
-  let U := siteLogPotential (siteEnergyMeasure H hH)
-  change (l : ℂ) ∈ spectrum ℂ H → (r : ℂ) ∈ spectrum ℂ H → _ 
-  intro hl hr hg
-  have hfloor (u : ℝ) : (Real.log C : EReal) ≤ U u ∧
-      ((u : ℂ) ∈ spectrum ℂ H → U u = (Real.log C : EReal)) :=
-    (irrationalLattice_valueOnSpectrum α hα).1 hC hD hx hy hs u
-  obtain ⟨E,hE,hu⟩ := gapSitePotential_unique_interior_max hH hlr hg
-    (fun u _ => (hfloor u).1) ((hfloor l).2 hl) ((hfloor r).2 hr)
-  have hv := (planeVacancy_iff_realGreen_zero hH (hg E hE.1)).mpr hE.2.2.2
-  refine ⟨E,⟨hE.1,hE.2.1,hE.2.2.1,hv⟩,fun F hF => ?_⟩
-  exact hu F ⟨hF.1,hF.2.1,hF.2.2.1,(planeVacancy_iff_realGreen_zero hH (hg F hF.1)).mp hF.2.2.2⟩
-
-#print axioms restoringGap_maximum_and_vacancy
 end ExtendedHarper

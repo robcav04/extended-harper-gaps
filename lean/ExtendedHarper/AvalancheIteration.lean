@@ -92,6 +92,4 @@ theorem avalanche_iteration_drift (u v : ℕ → ℝ) {ε : ℝ} (_hε : 0 ≤ �
     rw [he]
     exact (abs_add_le _ _).trans ((add_le_add (hstep i hi) (ih (by omega))).trans_eq (by push_cast;ring))
 
-#print axioms finiteGrowth_exponential_short_step
-#print axioms avalanche_iteration_drift
 end ExtendedHarper

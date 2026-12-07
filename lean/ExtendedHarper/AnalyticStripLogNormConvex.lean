@@ -1,5 +1,5 @@
-import ExtendedHarper.HorizontalSubmean
 import Mathlib.Topology.Order.ProjIcc
+import ExtendedHarper.HorizontalSubmean
 
 /-! Local circle submean and horizontal log-norm convexity for a
 periodic holomorphic sampling on its analytic strip. -/
@@ -83,7 +83,6 @@ theorem analytic_logNorm_clip_circle_submean_local {E : Type*} [NormedAddCommGro
   exact (local_scalar_lognorm_le_circleAverage hfc hR hf).trans
     ((circleAverage_congr_codiscreteWithin heq hR.ne').trans_le hm)
 
-
 private theorem im_mem_Icc_of_mem_closedBall {z c : ℂ} {r : ℝ} (hr : 0 < r)
     (hz : z ∈ closedBall c |r|) : z.im ∈ Icc (c.im-r) (c.im+r) := by
   rw [abs_of_pos hr,mem_closedBall,Complex.dist_eq] at hz
@@ -158,5 +157,4 @@ theorem convexOn_horizontalPhaseMean_analytic_logNorm_clip
       (show a ∈ Icc A B from ⟨min_le_left _ _,le_max_left _ _⟩)
       (show b ∈ Icc A B from ⟨min_le_right _ _,le_max_right _ _⟩) hu hv huv
 
-#print axioms convexOn_horizontalPhaseMean_analytic_logNorm_clip
 end ExtendedHarper

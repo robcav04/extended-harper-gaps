@@ -173,6 +173,4 @@ theorem rationalPlane_pow_eq_bloch_trace_mean (p : ℤ) (q : ℕ) (hq : 0 < q)
   simp_rw [hEq]
   rw [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]
 
-#print axioms rationalPlane_pow_eq_bloch_trace_mean
-
 end ExtendedHarper

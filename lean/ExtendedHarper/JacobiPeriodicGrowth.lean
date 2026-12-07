@@ -1,9 +1,9 @@
-import ExtendedHarper.UndividedLyapunov
 import Mathlib.Analysis.Normed.Algebra.GelfandFormula
+import ExtendedHarper.UndividedLyapunov
 
-/-! Periodic growth is logarithmic spectral radius per period.
-Integrable log determinants give the domination needed for averaging
-the rational phase orbits in §4.2. -/
+/-! Periodic growth is the logarithmic spectral radius per period. Integrable
+logarithmic determinants give the domination needed to average over rational phase
+orbits. -/
 
 noncomputable section
 namespace ExtendedHarper
@@ -117,22 +117,5 @@ theorem periodicJacobiGrowth (A : JacobiCocycle) (ω : AddCircle PhasePeriod) (q
     simp_rw [div_eq_inv_mul]
     rw [integral_const_mul,← mul_assoc,mul_inv_rev]
   exact tendsto_nhds_unique hcomp (hconv.congr hval)
-
-theorem rational_undividedLyapunov_eq_spectralRadius_mean (p : ℤ) (q : ℕ) (hq : 0 < q)
-    {C : ℝ} (hC : 0 < C) (D x y s : ℝ) (z : ℂ) :
-    undividedLyapunov hC D x y s (rationalFlux p q) z =
-      (q : ℝ)⁻¹ * ∫ φ,
-        Real.log (spectralRadius ℂ (jacobiCocycleProduct
-          (undividedCircleTransfer C D x y s (rationalFlux p q) z)
-          (longitudinalRotation (rationalFlux p q) 1) q φ)).toReal ∂μ₀ :=
-  periodicJacobiGrowth _ _ q hq (rationalRotation_period p q hq)
-    (undividedCircleTransfer_continuous C D x y s (rationalFlux p q) z)
-    (undividedCircleTransfer_det_ae_ne_zero hC D x y s (rationalFlux p q) z)
-    (undividedCircleTransfer_log_det_integrable C D x y s (rationalFlux p q) z)
-    _ (tendsto_undividedLyapunov hC D x y s (rationalFlux p q) z)
-
-#print axioms rational_undividedLyapunov_eq_spectralRadius_mean
-#print axioms log_matrix_powers_tendsto
-#print axioms periodicJacobiGrowth
 
 end ExtendedHarper

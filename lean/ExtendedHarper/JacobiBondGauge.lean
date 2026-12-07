@@ -1,8 +1,7 @@
 import ExtendedHarper.RationalBlochMeasure
 
-/-! Remove every complex bond phase by a diagonal unitary on the row.
-At a cut the phase can be chosen freely, and the checked identity
-holds even when a bond is exactly zero. -/
+/-! Removing every complex bond phase by a diagonal unitary on the row. At a cut the
+phase can be chosen freely, and the identity holds also when a bond is zero. -/
 
 noncomputable section
 namespace ExtendedHarper
@@ -124,8 +123,5 @@ theorem bondGauge_pow_diagonal {J R : RowOperator} (β : ℤ → ℂ)
   change bondGauge β j * (J^n) η j = bondGauge β j * (R^n) η j at he
   have hn : bondGauge β j ≠ 0 := by rw [← norm_ne_zero_iff,bondGauge_norm]; exact one_ne_zero
   exact mul_left_cancel₀ hn he
-
-#print axioms bondGauge_intertwines
-#print axioms bondGauge_pow_diagonal
 
 end ExtendedHarper

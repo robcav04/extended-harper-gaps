@@ -1,6 +1,6 @@
 import ExtendedHarper.RationalBlockWraps
 
-/-! Expand the actual characteristic determinant by choosing a labelled
+/-! Expand the characteristic determinant by choosing a labelled
 step in each row. The stationary label is the energy term, not a hop. -/
 
 noncomputable section
@@ -140,7 +140,5 @@ theorem rationalCharacteristic_winding_range (p : ℤ) (q : ℕ) (hq : 0 < q)
       simp [Ne.symm hv]
   · intro u _ hu
     simp [Ne.symm hu]
-
-#print axioms rationalCharacteristic_winding_range
 
 end ExtendedHarper

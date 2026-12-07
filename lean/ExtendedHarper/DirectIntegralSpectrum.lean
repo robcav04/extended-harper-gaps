@@ -1,6 +1,6 @@
+import Mathlib.Analysis.Normed.Ring.Units
 import ExtendedHarper.SpectralTrial
 import ExtendedHarper.DirectIntegralNorm
-import Mathlib.Analysis.Normed.Ring.Units
 
 /-! The direct-integral spectrum argument in §2.2. -/
 
@@ -254,8 +254,8 @@ theorem spectrum_eq_of_landauGauge_intertwines (α : ℝ) (L H : PlaneOperator)
   rw [he]
   exact spectrum.units_conjugate' (u := u)
 
-/-- The common spectrum of a continuous self-adjoint row family is the
-spectrum of the plane via the manuscript's two direct-integral arguments. -/
+/-- The common spectrum of a continuous self-adjoint family of rows is the spectrum of
+the plane, by the two direct-integral arguments of §2.2. -/
 theorem fibre_spectrum_eq_of_common (L : PlaneOperator) (J : AddCircle PhasePeriod → RowOperator)
     (hL : IsSelfAdjoint L) (hJ : Continuous J) (hJs : ∀ φ, IsSelfAdjoint (J φ))
     (hLJ : TransverseActsBy L J) (ψ : AddCircle PhasePeriod)
@@ -281,8 +281,8 @@ private theorem eastward_transverseActsBy (α : ℝ) (t : Hoppings) :
   rw [h j, eastwardJacobiOperator_apply]
   exact congrArg (fun g => jacobiRowAction α t φ g j) (funext hf)
 
-/-- At irrational flux every ordinary eastward Jacobi row has exactly
-the plane spectrum, by the manuscript's direct-integral argument. -/
+/-- At irrational flux every eastward Jacobi operator has exactly the plane spectrum
+(§2.2). -/
 theorem eastwardJacobi_spectrum_eq_plane (α : ℝ) (hα : Irrational α) (t : Hoppings)
     (ψ : AddCircle PhasePeriod) :
     spectrum ℂ (eastwardJacobiOperator α t ψ) = spectrum ℂ (hamiltonian α t) := by
@@ -292,9 +292,5 @@ theorem eastwardJacobi_spectrum_eq_plane (α : ℝ) (hα : Irrational α) (t : H
       (landauGauge_intertwines_H α t)) (eastwardJacobiOperator_continuous α t)
     (eastwardJacobiOperator_selfAdjoint α t) (eastward_transverseActsBy α t) ψ
     (fun φ => spectrum_eastwardJacobi_eq_of_irrational α hα t φ ψ)
-
-#print axioms eastwardJacobi_spectrum_eq_plane
-#print axioms mem_spectrum_of_fibre_spectral
-#print axioms not_mem_spectrum_of_fibre_resolvents
 
 end ExtendedHarper

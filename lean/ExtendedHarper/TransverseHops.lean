@@ -1,7 +1,7 @@
 import ExtendedHarper.TransverseFourier
 
-/-! The checked transverse transform turns straight Landau hops into the
-row action of §2.2, with the printed positive sign of the momentum. -/
+/-! The transverse transform turns the straight Landau hops into the row action of §2.2,
+with the positive sign of the momentum. -/
 
 noncomputable section
 
@@ -151,8 +151,5 @@ theorem transverse_hop_phase (α φ : ℝ) (j : ℤ) (v : Site) :
   have hp : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
   field_simp [hp]
   ring
-
-#print axioms transverse_straight_hop
-#print axioms transverse_hop_phase
 
 end ExtendedHarper

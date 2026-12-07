@@ -2,7 +2,7 @@ import ExtendedHarper.ContinuousCircleDFZSuspend
 import ExtendedHarper.JacobiCutBlockOscillation
 import ExtendedHarper.JacobiCutBlockSpectrum
 
-/-! The actual continuous-circle DFZ suspension has exactly the
+/-! The continuous-circle DFZ suspension has exactly the
 strict-above finite eigenvalue increment between consecutive cuts.
 There is no per-block comparison error. -/
 
@@ -83,8 +83,6 @@ theorem continuousCircleDFZ_cut_increment_eq_count
     hfin V hV₀ hstart hstep L hL hLproj
   simpa only [L,a',b',add_zero,add_assoc] using h
 
-#print axioms continuousCircleDFZ_cut_increment_eq_count
-
 /-- The global gap hypothesis supplies the needed finite-block spectral
 exclusion by zero extension; no separate energy assumption is needed. -/
 theorem continuousCircleDFZ_cut_increment_eq_count_of_gap
@@ -122,5 +120,4 @@ theorem continuousCircleDFZ_cut_increment_eq_count_of_gap
   rintro ⟨i,hi⟩
   exact jacobiFinite_cut_eigenvalue_ne_of_notMem_spectrum hrow hleft hr (hE φ) i hi.symm
 
-#print axioms continuousCircleDFZ_cut_increment_eq_count_of_gap
 end ExtendedHarper

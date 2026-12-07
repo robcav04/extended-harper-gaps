@@ -1,9 +1,9 @@
+import Mathlib.Analysis.InnerProductSpace.Spectrum
 import ExtendedHarper.JacobiSturmCount
 import ExtendedHarper.JacobiGapColumns
-import Mathlib.Analysis.InnerProductSpace.Spectrum
 
 /-! Interior finite-row moments agree with the whole-line Green row.
-The actual tridiagonal Sturm matrix is the matrix of the same finite
+The tridiagonal Sturm matrix is the matrix of the same finite
 Dirichlet compression, not a different boundary convention. -/
 
 noncomputable section
@@ -117,6 +117,4 @@ theorem finiteRow_power_diagonal_of_interior (N : ℕ) {J : RowOperator} {a b : 
     (finiteRow_power_extension_of_interior N hrow p k h₀ h₁)
   rwa [finiteRowInclusion_at] at h
 
-#print axioms eastwardFiniteCompression_matrix
-#print axioms finiteRow_power_diagonal_of_interior
 end ExtendedHarper

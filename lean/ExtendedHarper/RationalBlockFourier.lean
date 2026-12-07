@@ -1,5 +1,5 @@
-import ExtendedHarper.RationalEastBounds
 import Mathlib.LinearAlgebra.Vandermonde
+import ExtendedHarper.RationalEastBounds
 
 /-! The finite Fourier matrix exchanges the shift and clock. With flux
 reversed and wraps exchanged it swaps the axes without swapping the two
@@ -151,8 +151,5 @@ theorem windingCoefficient_north_bound (p : ℤ) (q : ℕ) (hq : 0 < q)
   rw [windingCoefficient_fourier_swap p q hq hpq _ z 0 (q : ℤ)
     (Finset.mem_Icc.mpr (by omega)) (Finset.mem_Icc.mpr (by omega))]
   exact windingCoefficient_east_bound (-p) q hq (by simpa using hpq) hC hD hy hs z
-
-#print axioms rationalCharacteristic_fourier_swap
-#print axioms windingCoefficient_north_bound
 
 end ExtendedHarper

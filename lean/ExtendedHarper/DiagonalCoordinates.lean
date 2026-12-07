@@ -1,7 +1,7 @@
 import ExtendedHarper.RestoringSymmetries
 
-/-! The unimodular southeast/north basis of §3.1. A site with new
-coordinates (j,k) has original coordinates (j,k-j). -/
+/-! The unimodular southeast/north basis `(1,-1), (0,1)` of the chain coordinates. A
+site with coordinates `(j,k)` in this basis has original coordinates `(j,k-j)`. -/
 
 noncomputable section
 
@@ -103,7 +103,5 @@ theorem siteEnergyMeasure_diagonalBasis (α : ℝ) (t : Hoppings) :
   have h := congrArg (fun f : Plane => (f (0,0)).re) (hi n)
   rw [originTrace_apply, originTrace_apply]
   simpa only [useDiagonalBasis_apply, show diagonalBasis (0,0) = (0,0) by rfl] using h
-
-#print axioms siteEnergyMeasure_diagonalBasis
 
 end ExtendedHarper

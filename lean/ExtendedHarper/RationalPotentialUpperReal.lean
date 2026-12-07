@@ -1,8 +1,8 @@
 import ExtendedHarper.RationalPrintedRealLog
 
-/-! The rational spectral upper bound uses the actual real log determinant
-mean. Zeros of the characteristic determinant are disregarded only on a
-verified Haar-null set. -/
+/-! The upper bound of Proposition A.5 from the real logarithmic mean of the
+determinant. Zeros of the characteristic determinant are discarded only on a Haar-null
+set. -/
 
 noncomputable section
 namespace ExtendedHarper
@@ -36,5 +36,4 @@ theorem rationalPlane_potential_upper_via_real_Haar (p : ℤ) (q : ℕ) (hq : 0 
       (boundaryTorus_det_norm_le_on_plane p q hq hpq hC hD hx hy hs E hE k)
   simpa only [integral_const,probReal_univ,one_smul] using hlog
 
-#print axioms rationalPlane_potential_upper_via_real_Haar
 end ExtendedHarper

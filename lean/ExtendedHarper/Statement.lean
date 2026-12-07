@@ -1,12 +1,12 @@
-import ExtendedHarper.Operator
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Instances
 import Mathlib.NumberTheory.Real.Irrational
+import ExtendedHarper.Operator
 
-/-! The target statement of the gap paper, without a proof axiom. The IDS
-is expressed using continuous decreasing cutoffs at the origin. A subsequent
-module must identify this with the site-probability CDF before using measures. -/
+/-! The statement of Theorem 1.1. The integrated density of states is defined through
+continuous decreasing cutoffs at the origin; `SiteMeasure` identifies it with the
+distribution function of the site spectral probability. -/
 
 noncomputable section
 
@@ -52,7 +52,8 @@ def BoundedGap (H : PlaneOperator) (l r : ℝ) : Prop :=
   l < r ∧ l ∈ realSpectrum H ∧ r ∈ realSpectrum H ∧
     ∀ E, l < E → E < r → E ∉ realSpectrum H
 
-/-- Paper Theorem 1.1: prescribed-gap opening/closing and exhaustion. -/
+/-- Theorem 1.1, with the test polynomial in closed form (`mark`): opening and closing
+at each label, and exhaustion of the bounded gaps by the labels. -/
 def GapLaw : Prop :=
   ∀ (α : ℝ), Irrational α → ∀ (t : Hoppings),
     let H := hamiltonian α t

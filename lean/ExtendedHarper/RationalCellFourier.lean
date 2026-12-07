@@ -1,6 +1,6 @@
 import ExtendedHarper.RationalCellWrap
 
-/-! The ordinary Bloch transform of the actual longitudinal row,
+/-! The ordinary Bloch transform of the longitudinal row,
 using the same Fourier synthesis sign as the transverse transform. -/
 
 noncomputable section
@@ -114,5 +114,4 @@ theorem longitudinalBloch_point {q : ℕ} (hq : 0 < q) (a : ℤ) (j : Fin q) :
     (congrFun (@coe_fourierBasis PhasePeriod phasePeriod_pos) (-a)).symm
   rw [hk,insertBlochSite_basis,neg_neg]
 
-#print axioms longitudinalBloch_point
 end ExtendedHarper

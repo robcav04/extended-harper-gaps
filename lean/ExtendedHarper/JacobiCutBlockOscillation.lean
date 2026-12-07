@@ -233,9 +233,6 @@ theorem jacobiCutTerminalLift_projects (E b p₀ : ℝ) (v : Fin 2 → ℝ)
         rw [jacobiStepLift,ite_eq_right (not_le.mpr h13),AddCircle.coe_add,
           cut_integer_cast_eq_zero,zero_add,fourier_principalProjectiveAngle hw]
 
-#print axioms jacobiCutTerminalLift_continuousOn
-#print axioms jacobiCutTerminalLift_projects
-
 /-- Auxiliary positive coefficients only for the Dirichlet recurrence.
 The original exit cut remains zero in the suspension itself. -/
 def cutBlockAuxBond (a : ℤ → ℝ) (n : ℕ) (j : ℤ) : ℝ :=
@@ -343,7 +340,7 @@ theorem cutBlockDirichlet_terminal_ne_zero (a b : ℤ → ℝ) (E : ℝ) (n : �
   rw [hscalar] at hu
   exact hu.ne_zero hn.symm
 
-/-- The lift on a block of length n+1, using the actual original exit
+/-- The lift on a block of length n+1, using the original exit
 cut on the last strip. -/
 def jacobiCutBlockLift (a b : ℤ → ℝ) (E : ℝ) (n : ℕ) (t : ℝ) : ℝ :=
   let A := cutBlockAuxBond a n
@@ -499,10 +496,6 @@ theorem jacobiCutBlockLift_increment_eq_count (a b : ℤ → ℝ) (E : ℝ) (n :
     cutBlockAux_eigenvalues_eq]
   norm_num
 
-#print axioms jacobiCutBlockLift_continuousOn
-#print axioms jacobiCutBlockLift_projects
-#print axioms jacobiCutBlockLift_increment_eq_count
-
 /-- An invariant nonzero projective image immediately after a cut is
 necessarily the horizontal line (DFZ (3.19)). -/
 theorem jacobiCut_after_projective_horizontal (E b p₀ : ℝ) (v : Fin 2 → ℝ)
@@ -641,7 +634,4 @@ theorem jacobiCutBlockInvariantLift_increment_eq_count (a b : ℤ → ℝ) (E : 
   change B ((n : ℝ)+1)-B 0 = _ at hcount
   linarith only [he,hcount]
 
-#print axioms jacobiCut_after_projective_horizontal
-#print axioms jacobiCutBlock_invariant_proportional
-#print axioms jacobiCutBlockInvariantLift_increment_eq_count
 end ExtendedHarper

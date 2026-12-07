@@ -106,9 +106,6 @@ theorem continuousCircleDFZLocalValue_continuous (α : ℝ) (a b : C(𝕋, ℝ))
   · change realProjectiveValue ((M z).mulVec (U z.1)) = realProjectiveValue ((M z).mulVec (f z))
     rw [he]
 
-#print axioms continuousCircleDFZLocalValue_continuous
-#print axioms continuousCircleDFZLocalValue_at_one
-
 theorem continuousCircleDFZLocalValue_norm (α : ℝ) (a b : C(𝕋, ℝ)) (E : ℝ)
     (ha : ∀ φ, 0 ≤ a φ) (hE : ∀ φ, (E : ℂ) ∉ spectrum ℂ (continuousCircleJacobi α a b φ))
     (φ : 𝕋) {u : ℝ} (hu : u ∈ Icc (0 : ℝ) 1) :
@@ -132,22 +129,4 @@ theorem continuousCircleDFZLocalValue_norm (α : ℝ) (a b : C(𝕋, ℝ)) (E : 
     apply hU φ
     exact Matrix.mulVec_injective_of_det_ne_zero hd (hz.trans (by simp))
 
-/-- The local construction specializes exactly to the existing
-Harper-family projective phase map. -/
-theorem continuousCircleDFZLocalValue_eastward (α : ℝ) (t : Hoppings) (E : ℝ)
-    (z : 𝕋 × ℝ) :
-    continuousCircleDFZLocalValue α (eastwardCircleBondSample α t)
-      (eastwardCircleSiteSample α t) E z = eastwardDFZLocalValue α t E z := by
-  have ha (φ : 𝕋) (j : ℤ) :
-      continuousCircleSample α (eastwardCircleBondSample α t) φ j =
-        ‖eastwardBond α t φ j‖ :=
-    (eastwardModulusRow_samples α t φ j).2.symm
-  have hb (φ : 𝕋) (j : ℤ) :
-      continuousCircleSample α (eastwardCircleSiteSample α t) φ j =
-        eastwardSiteEnergy α t φ j :=
-    (eastwardModulusRow_samples α t φ j).1.symm
-  simp only [continuousCircleDFZLocalValue,continuousCircleDFZMatrix,ha,hb,
-    continuousCircleJacobi_eastward,eastwardDFZLocalValue,eastwardDFZMatrix]
-
-#print axioms continuousCircleDFZLocalValue_norm
 end ExtendedHarper

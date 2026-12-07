@@ -88,6 +88,4 @@ theorem quadrantBondOperator_selfAdjoint (α : ℝ) (t : Hoppings) :
     ContinuousLinearMap.isSelfAdjoint_iff'.mp (h t.southeast (1,-1)),
     ContinuousLinearMap.isSelfAdjoint_iff'.mp (h t.northeast (1,1))]
 
-#print axioms midpointForward_adjoint
-#print axioms quadrantBondOperator_selfAdjoint
 end ExtendedHarper

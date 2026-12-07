@@ -261,8 +261,4 @@ theorem realJacobiTwistCoefficient_forward_norm (q : ℕ) (hq : 0 < q)
     Real.norm_eq_abs,← Int.cast_abs,Equiv.Perm.sign_abs,Int.cast_one,one_mul,norm_prod]
   simp [Real.norm_eq_abs,abs_of_pos (hr _)]
 
-#print axioms realJacobiTwist_det_laurent
-#print axioms realJacobiTwistCoefficient_opposite
-#print axioms realJacobiTwistCoefficient_forward_norm
-
 end ExtendedHarper

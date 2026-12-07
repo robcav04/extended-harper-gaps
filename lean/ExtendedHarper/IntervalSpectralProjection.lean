@@ -1,9 +1,9 @@
-import ExtendedHarper.SiteMeasure
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Isometric
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+import ExtendedHarper.SiteMeasure
 
-/-! The actual interval spectral projection, constructed from the
+/-! The interval spectral projection, constructed from the
 continuous calculus as the strong limit of approximations to its indicator. -/
 noncomputable section
 open Set Filter Topology MeasureTheory
@@ -190,10 +190,6 @@ theorem intervalSpectralProjection_diag_eq_norm_sq
   rw [← K.inner_starProjection_left_eq_right]
   exact K.re_inner_starProjection_eq_normSq x
 
-theorem intervalSpectralProjection_idempotent (H : PlaneOperator) (a b : ℝ) :
-    IsIdempotentElem (intervalSpectralProjection H a b) :=
-  (intervalSpectralSubspace H a b).isIdempotentElem_starProjection
-
 theorem intervalSpectralProjection_ne_zero (H : PlaneOperator) (hH : IsSelfAdjoint H)
     {a b E : ℝ} (hE : E ∈ spectrum ℝ H) (he : E ∈ Ioo a b) :
     intervalSpectralProjection H a b ≠ 0 := by
@@ -211,6 +207,4 @@ theorem intervalSpectralProjection_ne_zero (H : PlaneOperator) (hH : IsSelfAdjoi
   have hz' := cfcHom_injective hH (hzA.trans (map_zero (cfcHom hH)).symm)
   exact (intervalTent_pos.mpr he).ne' (congrArg (fun g : C(spectrum ℝ H, ℝ) => g ⟨E,hE⟩) hz')
 
-#print axioms intervalSpectralProjection_mean
-#print axioms intervalSpectralProjection_commute
 end ExtendedHarper

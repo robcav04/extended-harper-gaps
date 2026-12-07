@@ -62,6 +62,4 @@ theorem midpointWeight_vertical_axis (k : ℤ) (hk : k ≠ 0) (v : Site) (hv : |
 theorem midpointWeight_atOrigin (v : Site) : midpointWeight 0 v = quadrantWeight v := by
   simp [midpointWeight]
 
-#print axioms midpointWeight_offAxes
-#print axioms midpointWeight_horizontal_axis
 end ExtendedHarper

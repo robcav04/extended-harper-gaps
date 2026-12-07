@@ -304,5 +304,4 @@ theorem finiteGrowth_largeGap_bridge_of_matrix_proxy {K κ c d : ℝ} (hK : 2 �
     hguardP.1 hguardP.2 hPc (fun n hn' => (hdev_mono n).trans (hbad n (hGT.trans (hTP.trans hn'))))
   simpa only [show e+3*(4*e)=13*e by ring,e,η,mul_assoc] using hBP.trans hUbridge
 
-#print axioms finiteGrowth_largeGap_bridge_of_matrix_proxy
 end ExtendedHarper

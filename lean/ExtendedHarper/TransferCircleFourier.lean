@@ -11,66 +11,6 @@ open scoped Matrix Matrix.Norms.L2Operator
 local instance : Fact (0 < PhasePeriod) := phasePeriod_pos
 set_option maxHeartbeats 1000000
 
-def shiftedFiniteHilbertLog (C D x y s α γ : ℝ) (z : ℂ) (N : ℕ) (φ : PhaseCircle) : ℝ :=
-  determinantNormalizedHilbertLog
-    (jacobiCocycleProduct (shiftedCircleTransfer C D x y s α γ z)
-      (longitudinalRotation α 1) N φ) N
-
-theorem shiftedFiniteHilbertLog_repr (C D x y s α γ : ℝ) (z : ℂ) (N : ℕ) (t : ℝ) :
-    shiftedFiniteHilbertLog C D x y s α γ z N (t : PhaseCircle) =
-      determinantNormalizedHilbertLog (complexTransferProduct C D x y s α z N
-        ((t : ℂ)+(γ : ℂ)*Complex.I)) N := by
-  rw [shiftedFiniteHilbertLog,complexTransferProduct_repr]
-
-theorem shifted_transfer_circle_fourier_bound {C : ℝ} (hC : 0 < C) (D x y s : ℝ) :
-    ∃ δ > 0, ∀ γ : ℝ, 0 < |γ| → |γ| < δ → ∀ {K : Set (ℝ × ℂ)}, IsCompact K →
-      ∃ R > 0, ∀ p ∈ K, ∀ N : ℕ, 0 < N → ∀ m : ℤ, m ≠ 0 →
-        ‖fourierCoeff (fun φ => (shiftedFiniteHilbertLog C D x y s p.1 γ p.2 N φ : ℂ)) m‖ ≤
-          R/(m.natAbs : ℝ) := by
-  obtain ⟨δ,hδ,hh⟩ := shifted_transfer_hilbert_fourier_bound hC D x y s
-  refine ⟨δ,hδ,?_⟩
-  intro γ hγ hγδ K hK
-  obtain ⟨R,hR,hf⟩ := hh γ hγ hγδ hK
-  refine ⟨R,hR,?_⟩
-  intro p hp N hN m hm
-  let f (t : ℝ) : ℂ := (determinantNormalizedHilbertLog
-    (complexTransferProduct C D x y s p.1 p.2 N ((t : ℂ)+(γ : ℂ)*Complex.I)) N : ℂ)
-  have h : (fun φ => (shiftedFiniteHilbertLog C D x y s p.1 γ p.2 N φ : ℂ)) =
-      AddCircle.liftIoc PhasePeriod 0 f := by
-    funext φ
-    let r := AddCircle.equivIoc PhasePeriod 0 φ
-    have he : ((r : ℝ) : PhaseCircle) = φ := AddCircle.coe_equivIoc
-    rw [← he,AddCircle.liftIoc_coe_apply r.property,shiftedFiniteHilbertLog_repr]
-  rw [h,fourierCoeff_liftIoc_eq]
-  simpa only [f,zero_add,PhasePeriod] using hf p hp N hN m hm
-
-theorem shiftedFiniteHilbertLog_continuous_noncut (C D x y s α γ : ℝ) (z : ℂ) (N : ℕ)
-    (hd : ∀ φ, (shiftedCircleTransfer C D x y s α γ z φ).det ≠ 0) :
-    Continuous (shiftedFiniteHilbertLog C D x y s α γ z N) := by
-  let M := jacobiCocycleProduct (shiftedCircleTransfer C D x y s α γ z) (longitudinalRotation α 1) N
-  have hMd (φ : PhaseCircle) : (M φ).det ≠ 0 := jacobiCocycleProduct_det_ne_zero _ _ hd N φ
-  have hn (φ : PhaseCircle) : M φ ≠ 0 := fun he => hMd φ (by rw [he,Matrix.det_zero])
-  have hM := continuous_jacobiCocycleProduct (continuous_shiftedCircleTransfer C D x y s α γ z)
-    (longitudinalRotation α 1) N
-  have he (i j : Fin 2) : Continuous (fun φ => M φ i j) :=
-    (continuous_apply j).comp ((continuous_apply i).comp hM)
-  have hd' : Continuous (fun φ => (M φ).det) := by
-    simp only [Matrix.det_fin_two]
-    exact ((he 0 0).mul (he 1 1)).sub ((he 0 1).mul (he 1 0))
-  have h₁ : Continuous (fun φ => Real.log ‖transferHilbert (M φ)‖) :=
-    (transferHilbert.continuous.comp hM).norm.log (fun φ => by
-      change ‖transferHilbert (M φ)‖ ≠ 0
-      intro he
-      apply hn φ
-      apply transferHilbert_injective
-      rw [map_zero]
-      exact norm_eq_zero.mp he)
-  have h₂ : Continuous (fun φ => Real.log ‖(M φ).det‖) :=
-    hd'.norm.log (fun φ => norm_ne_zero_iff.mpr (hMd φ))
-  exact (h₁.sub (h₂.div_const 2)).div_const N
-
-#print axioms shifted_transfer_circle_fourier_bound
-
 theorem normalized_operator_log_rotation_bound (A : JacobiCocycle) (ω : PhaseCircle)
     (hd : ∀ φ, (A φ).det ≠ 0) {K D : ℝ} (hK : 1 ≤ K)
     (hN : ∀ φ, ‖A φ‖ ≤ K) (hI : ∀ φ, ‖(A φ)⁻¹‖ ≤ K)
@@ -110,8 +50,6 @@ theorem normalized_operator_log_rotation_bound (A : JacobiCocycle) (ω : PhaseCi
   rw [abs_div,abs_of_pos (by norm_num : (0 : ℝ) < 2)]
   exact (div_le_div_of_nonneg_right hdl (by norm_num)).trans_eq (by ring)
 
-#print axioms normalized_operator_log_rotation_bound
-
 theorem hilbert_log_signed_rotation_bound (A : JacobiCocycle) (ω : PhaseCircle)
     (hd : ∀ φ, (A φ).det ≠ 0) {K D : ℝ} (hK : 1 ≤ K)
     (hN : ∀ φ, ‖A φ‖ ≤ K) (hI : ∀ φ, ‖(A φ)⁻¹‖ ≤ K)
@@ -150,5 +88,4 @@ theorem hilbert_log_signed_rotation_bound (A : JacobiCocycle) (ω : PhaseCircle)
   exact ((abs_add_le _ _).trans (add_le_add ((abs_add_le _ _).trans
     (add_le_add (herror _) hs)) hback)).trans_eq (by dsimp only [c]; ring)
 
-#print axioms hilbert_log_signed_rotation_bound
 end ExtendedHarper

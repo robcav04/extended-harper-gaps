@@ -1,9 +1,9 @@
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 import ExtendedHarper.FiniteJacobiRows
 import ExtendedHarper.ForwardDetuning
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 
-/-! The real finite Jacobi characteristic minors in the Sturm count.
-The last-site recurrence follows from the checked tridiagonal expansion. -/
+/-! The real finite Jacobi characteristic minors in the Sturm count. The last-site
+recurrence follows from the tridiagonal expansion. -/
 
 noncomputable section
 open Matrix Finset Polynomial
@@ -81,6 +81,4 @@ theorem jacobiDirichletResponse_sign (a b : ℕ → ℝ) (E : ℝ)
      fun hn => neg_of_mul_neg_left hn h.le⟩,
     ⟨fun hp => mul_pos hp h,fun hp => pos_of_mul_pos_left hp h.le⟩⟩
 
-#print axioms jacobiDirichletResponse_mul_bonds
-#print axioms jacobiDirichletResponse_sign
 end ExtendedHarper

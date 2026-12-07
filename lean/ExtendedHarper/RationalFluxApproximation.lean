@@ -1,8 +1,8 @@
-import ExtendedHarper.RationalMagneticBlock
 import Mathlib.NumberTheory.DiophantineApproximation.Basic
+import ExtendedHarper.RationalMagneticBlock
 
-/-! Choosing rational approximants in lowest terms whose denominators
-tend to infinity, as in the irrational limit of §4.2. -/
+/-! Rational approximants in lowest terms whose denominators tend to infinity, used to
+pass from rational to irrational flux. -/
 
 noncomputable section
 namespace ExtendedHarper
@@ -64,5 +64,4 @@ theorem irrational_has_reduced_rationalFlux_sequence (α : ℝ) (hα : Irrationa
       (Rat.cast_def _).symm]
     exact (hdist n).trans ((div_lt_iff₀ (by positivity)).mpr ((div_lt_iff₀ hε).mp hcmp |>.trans_eq (mul_comm _ _)))
 
-#print axioms irrational_has_reduced_rationalFlux_sequence
 end ExtendedHarper

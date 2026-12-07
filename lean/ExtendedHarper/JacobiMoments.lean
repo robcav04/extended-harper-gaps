@@ -1,9 +1,8 @@
 import ExtendedHarper.JacobiOperator
 import ExtendedHarper.FermiProjection
 
-/-! The origin vector transforms into the constant phase vector on row
-zero. The phase-averaged diagonal power identity is the moment form of
-the manuscript's site-measure identity. -/
+/-! The origin vector becomes the constant phase vector on row zero. The phase-averaged
+diagonal power identity is the moment form of `ν_H = ∫ ν_{J_φ}` (§2.2). -/
 
 noncomputable section
 
@@ -11,7 +10,6 @@ namespace ExtendedHarper
 
 open Set Filter MeasureTheory
 open scoped InnerProductSpace
-
 
 private def gaugeIsometry (α : ℝ) : Plane →ₗᵢ[ℂ] Plane where
   __ := (landauGauge α).toLinearMap
@@ -45,7 +43,7 @@ private theorem transverse_origin_ae (j : ℤ) :
       lp.single_apply_ne (E := fun _ : ℤ => ℂ) 2 0 _ h]
     exact Lp.coeFn_zero _ _ _
 
-/-- Powers applied to the origin intertwine with the actual bounded
+/-- Powers applied to the origin intertwine with the bounded
 rows, pointwise in a longitudinal site and almost everywhere in phase. -/
 theorem transverse_power_origin_ae (α : ℝ) (t : Hoppings) (n : ℕ) (j : ℤ) :
     ⇑(transverseFourier (((landauHamiltonian α t)^n) origin) j) =ᵐ[AddCircle.haarAddCircle]
@@ -83,7 +81,5 @@ theorem originTrace_pow_eq_phase_mean (α : ℝ) (t : Hoppings) (n : ℕ) :
     transverse_power_origin_ae α t n 0] with φ hφ hn
   rw [hφ, fourier_zero, hn]
   simp
-
-#print axioms originTrace_pow_eq_phase_mean
 
 end ExtendedHarper

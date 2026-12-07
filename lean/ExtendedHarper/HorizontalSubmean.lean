@@ -1,5 +1,5 @@
-import ExtendedHarper.VerticalSubmeanConvex
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+import ExtendedHarper.VerticalSubmeanConvex
 
 /-! Horizontal averaging on a periodic strip preserves the circle
 submean inequality. Fubini and real periodic translation reduce
@@ -89,19 +89,4 @@ theorem convexOn_horizontalPhaseMean {U : ℂ → ℝ} (hU : Continuous U)
   convexOn_of_vertical_circle_submean hS (continuous_horizontalPhaseMean hU)
     (fun c r hr hs' => horizontalPhaseMean_submean hU hp hs c r hr hs')
 
-theorem convex_horizontalPhaseMean_analytic_logNorm_clip
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {F : ℂ → E}
-    (hF : AnalyticOnNhd ℂ F univ) (hp : ∀ z : ℂ, F (z+((T : ℝ) : ℂ)) = F z)
-    {η : ℝ} (hη : 0 < η) :
-    ConvexOn ℝ univ (horizontalPhaseMean (fun z => Real.log (max η ‖F z‖))) := by
-  refine convexOn_horizontalPhaseMean ?_ ?_ (convex_univ : Convex ℝ (univ : Set ℝ)) ?_
-  · exact (continuous_const.max (continuousOn_univ.mp hF.continuousOn).norm).log
-      (fun _ => ((hη.trans_le (le_max_left _ _))).ne')
-  · intro z
-    rw [hp]
-  · intro c r hr _
-    exact analytic_logNorm_clip_circle_submean hF hη hr c
-
-#print axioms convexOn_horizontalPhaseMean
-#print axioms convex_horizontalPhaseMean_analytic_logNorm_clip
 end ExtendedHarper

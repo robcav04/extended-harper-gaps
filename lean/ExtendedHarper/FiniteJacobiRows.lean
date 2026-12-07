@@ -1,5 +1,5 @@
-import ExtendedHarper.JacobiLabelModulus
 import Mathlib.Analysis.Normed.Lp.LpEquiv
+import ExtendedHarper.JacobiLabelModulus
 
 /-! Finite Dirichlet restrictions of the row to [0,N), for the
 oscillation and finite-volume density-of-states comparison in DFZ. -/
@@ -48,8 +48,6 @@ theorem finiteRowCompression_selfAdjoint (N : ℕ) {J : RowOperator} (hJ : IsSel
   simp [finiteRowCompression,ContinuousLinearMap.adjoint_comp,
     ContinuousLinearMap.isSelfAdjoint_iff'.mp hJ,ContinuousLinearMap.comp_assoc]
 
-#print axioms finiteRowCompression_selfAdjoint
-
 theorem finiteRowInclusion_at (N : ℕ) (x : FiniteRowSpace N) (p : Fin N) :
     finiteRowInclusion N x (p.val : ℤ) = x p := by
   classical
@@ -92,8 +90,6 @@ theorem finiteRowCompression_apply (N : ℕ) (J : RowOperator) (x : FiniteRowSpa
     finiteRowCompression N J x p = J (finiteRowInclusion N x) (p.val : ℤ) :=
   finiteRowInclusion_adjoint_apply N (J (finiteRowInclusion N x)) p
 
-#print axioms finiteRowCompression_apply
-
 theorem finiteRowCompression_norm_le (N : ℕ) (J : RowOperator) :
     ‖finiteRowCompression N J‖ ≤ ‖J‖ := by
   let I := (finiteRowInclusion N).toContinuousLinearMap
@@ -110,5 +106,4 @@ theorem finiteRowCompression_norm_le (N : ℕ) (J : RowOperator) :
     _ ≤ 1*(‖J‖*1) := by gcongr
     _ = _ := by ring
 
-#print axioms finiteRowCompression_norm_le
 end ExtendedHarper

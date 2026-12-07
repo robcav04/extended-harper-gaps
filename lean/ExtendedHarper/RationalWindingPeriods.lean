@@ -141,7 +141,7 @@ private theorem wholeWindingPowers_mem_of_dvd {q : ℕ} (hq : 0 < q) {i : ℤ}
   have hk : k = -1 ∨ k = 0 ∨ k = 1 := by omega
   rcases hk with rfl | rfl | rfl <;> simp [wholeWindingPowers]
 
-/-- The actual characteristic function has only the nine frequencies
+/-- The characteristic function has only the nine frequencies
 corresponding to $X_U^i X_V^j$ with $|i|,|j|≤1$. -/
 theorem rationalCharacteristic_whole_windings (p : ℤ) (q : ℕ) (hq : 0 < q)
     (hpq : Int.gcd (q : ℤ) p = 1) (θ φ : ℝ) (t : Hoppings) (z : ℂ) :
@@ -174,7 +174,5 @@ theorem rationalCharacteristic_whole_windings (p : ℤ) (q : ℕ) (hq : 0 < q)
         exact hnu (wholeWindingPowers_mem_of_dvd hq hu
           (windingCoefficient_period_dvd p q hq hpq t z u v hu hv hn).1)
       simp [hc]
-
-#print axioms rationalCharacteristic_whole_windings
 
 end ExtendedHarper

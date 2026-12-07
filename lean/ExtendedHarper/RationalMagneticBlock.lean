@@ -1,8 +1,8 @@
 import ExtendedHarper.DiagonalSpectrum
 import ExtendedHarper.IrrationalReflection
 
-/-! The q-site block at rational flux with the east Bloch wrap
-distributed over the individual steps, as in §4.1. -/
+/-! The `q`-site magnetic block at rational flux, with the east Bloch wrap distributed
+over the individual steps. -/
 
 noncomputable section
 
@@ -24,22 +24,6 @@ theorem blockHopPhase_eq_eastward (α θ φ : ℝ) (j : ℤ) (v : Site) :
   congr 1
   push_cast
   ring
-
-/-- Exactly q-periodic in the longitudinal site, including unreduced
-fluxes. Reducedness is only needed later for the transverse symmetry. -/
-theorem blockHopPhase_periodic (p : ℤ) (q : ℕ) (hq : q ≠ 0) (θ φ : ℝ) (j : ℤ) (v : Site) :
-    blockHopPhase (rationalFlux p q) θ φ (j+(q : ℤ)) v =
-      blockHopPhase (rationalFlux p q) θ φ j v := by
-  unfold blockHopPhase
-  have hq' : (q : ℝ) ≠ 0 := by exact_mod_cast hq
-  rw [show (v.1 : ℝ)*θ+(v.2 : ℝ)*(φ+(2*((j+(q:ℤ) : ℤ) : ℝ)+(v.1 : ℝ))*Real.pi*rationalFlux p q) =
-    ((v.1 : ℝ)*θ+(v.2 : ℝ)*(φ+(2*(j : ℝ)+(v.1 : ℝ))*Real.pi*rationalFlux p q)) +
-      ((v.2*p : ℤ) : ℝ)*(2*Real.pi) by
-    unfold rationalFlux
-    push_cast
-    field_simp
-    ring]
-  rw [Reflection.phase_add,Reflection.phase_int_twopi,mul_one]
 
 def blockIndex (q : ℕ) (hq : 0 < q) (j : ℤ) : Fin q :=
   ⟨(j % (q : ℤ)).toNat,by
@@ -95,8 +79,5 @@ theorem rationalBlockHop_apply (p : ℤ) (q : ℕ) (hq : 0 < q) (θ φ : ℝ) (v
   · simp
   · intro b _ hb
     simp [Ne.symm hb]
-
-#print axioms blockHopPhase_periodic
-#print axioms rationalBlockHop_apply
 
 end ExtendedHarper

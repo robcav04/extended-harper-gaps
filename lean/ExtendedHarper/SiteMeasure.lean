@@ -1,7 +1,7 @@
-import ExtendedHarper.Statement
 import Mathlib.Analysis.InnerProductSpace.Positive
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
+import ExtendedHarper.Statement
 
 /-! Construct the site probability from the origin vector and the continuous
 functional calculus. This does not presuppose atomlessness or the floor. -/
@@ -90,9 +90,6 @@ instance (H : PlaneOperator) (hH : IsSelfAdjoint H) :
     IsProbabilityMeasure (siteEnergyMeasure H hH) :=
   by unfold siteEnergyMeasure; infer_instance
 
-#print axioms integral_siteMeasure
-
-
 theorem integral_siteEnergyMeasure_continuous (H : PlaneOperator) (hH : IsSelfAdjoint H)
     (f : ℝ → ℝ) (hf : Continuous f) :
     ∫ e, f e ∂siteEnergyMeasure H hH = siteMeanReal (cfc f H) := by
@@ -150,8 +147,9 @@ theorem countCutoff_tendsto (E e : ℝ) :
     rw [Set.indicator_of_notMem hE]
     exact Filter.Tendsto.congr' (hz.mono (fun _ h => h.symm)) tendsto_const_nhds
 
-/-- The functional-calculus definition of the integrated count really is the
-closed CDF of the origin spectral probability, with no atomlessness premise. -/
+/-- The integrated density of states defined by the functional calculus is the closed
+distribution function of the site spectral probability, `F(E) = ν_H(]-∞, E])` (§2.1); no
+atomlessness is assumed. -/
 theorem integratedCount_eq_siteCDF (H : PlaneOperator) (hH : IsSelfAdjoint H) (E : ℝ) :
     integratedCount H E = (siteEnergyMeasure H hH).real (Set.Iic E) := by
   let μ := siteEnergyMeasure H hH
@@ -179,7 +177,5 @@ theorem integratedCount_eq_siteCDF (H : PlaneOperator) (hH : IsSelfAdjoint H) (E
     (Filter.Eventually.of_forall (countCutoff_tendsto E))
   simpa only [integral_indicator measurableSet_Iic, integral_const, smul_eq_mul, mul_one,
     Measure.real_def, Measure.restrict_apply_univ, μ] using ht
-
-#print axioms integratedCount_eq_siteCDF
 
 end ExtendedHarper

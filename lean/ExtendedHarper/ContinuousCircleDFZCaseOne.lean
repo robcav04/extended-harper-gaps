@@ -63,5 +63,4 @@ theorem dfz_continuousCircle_case_one (α : ℝ) (hα : Irrational α) (a b : C(
   push_cast
   linarith only [h]
 
-#print axioms dfz_continuousCircle_case_one
 end ExtendedHarper

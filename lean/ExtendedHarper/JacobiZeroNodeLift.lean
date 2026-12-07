@@ -11,13 +11,6 @@ private theorem zeroLift_fourier_one_add_periodOne (x y : AddCircle (1 : ℝ)) :
     fourier 1 (x+y) = fourier 1 x * fourier 1 y := by
   simp only [fourier_apply,one_zsmul,AddCircle.toCircle_add,Circle.coe_mul]
 
-private theorem zeroLift_fourier_one_inj_periodOne :
-    Function.Injective (fun x : AddCircle (1 : ℝ) => fourier 1 x) := by
-  intro x y h
-  apply AddCircle.injective_toCircle one_ne_zero
-  apply Subtype.ext
-  simpa only [fourier_apply,one_zsmul] using h
-
 private theorem zeroLift_realPairComplex_rotate (u : ℝ) (v : Fin 2 → ℝ) :
     realPairComplex ((jacobiAngleRotation u).mulVec v) =
       Complex.exp (((Real.pi/2*u : ℝ) : ℂ)*Complex.I)*realPairComplex v := by
@@ -236,13 +229,5 @@ theorem dirichletGlobalLift_continuousOn_all (a b : ℤ → ℝ) (E : ℝ) (ha :
       · exact Or.inr ⟨le_of_not_ge hv₀,hv.2.le⟩
     exact (((hC (n-1)).union_of_isClosed (hC n) (hS _) (hS _)) u (Or.inr hun)).continuousAt hsub
       |>.continuousWithinAt
-
-
-#print axioms jacobiStepLift_continuousOn_all
-#print axioms jacobiStepLift_projects_all
-#print axioms principalProjectiveAngle_half_floor_all
-#print axioms dirichletPair_next_first_ne_zero
-#print axioms dirichletGlobalLift_continuousOn_all
-#print axioms dirichletLiftStep_projects_all
 
 end ExtendedHarper

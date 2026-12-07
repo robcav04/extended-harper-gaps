@@ -23,18 +23,4 @@ theorem quadrantSource_pair_identity (F Q : PlaneOperator) (hF : IsSelfAdjoint F
       rwa [hF'] at h
     _ = _ := by rw [hb,inner_smul_right]
 
-theorem quadrantSource_real_force (F Q : PlaneOperator) (hF : IsSelfAdjoint F)
-    {v dv : Plane} {b db : ℂ} (hv : inner ℂ origin v = 0)
-    (hb : F v = b • origin) (hd : F dv-Q v = db • origin)
-    (hgreen : inner ℂ dv origin = -((‖v‖^2 : ℝ) : ℂ)) (hv₀ : v ≠ 0) :
-    b.re = -(inner ℂ (Q v) v).re/‖v‖^2 := by
-  have he := quadrantSource_pair_identity F Q hF hv hb hd
-  rw [hgreen] at he
-  have hr := congrArg Complex.re he
-  simp only [Complex.mul_re,Complex.neg_re,Complex.ofReal_re,Complex.neg_im,
-    Complex.ofReal_im,neg_zero,mul_zero,sub_zero] at hr
-  apply (eq_div_iff (pow_ne_zero 2 (norm_ne_zero_iff.mpr hv₀))).mpr
-  linarith only [hr]
-
-#print axioms quadrantSource_real_force
 end ExtendedHarper

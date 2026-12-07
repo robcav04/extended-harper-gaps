@@ -65,12 +65,6 @@ def planeWeightedShift (v : Site) (w : Site → ℂ) (M : ℝ) (hM : 0 ≤ M)
     (hw : ∀ j, ‖w j‖ ≤ M) (f : Plane) (j : Site) :
     planeWeightedShift v w M hM hw f j = w j * f (j+v) := rfl
 
-theorem planeWeightedShift_norm_le (v : Site) (w : Site → ℂ) (M : ℝ) (hM : 0 ≤ M)
-    (hw : ∀ j, ‖w j‖ ≤ M) : ‖planeWeightedShift v w M hM hw‖ ≤ M :=
-  ContinuousLinearMap.opNorm_le_bound _ hM (planeWeightedShiftLinear_norm v w M hM hw)
-
-#print axioms planeWeightedShift_norm_le
-
 theorem planeWeightedShift_adjoint (v : Site) (w : Site → ℂ) (M : ℝ)
     (hM : 0 ≤ M) (hw : ∀ j, ‖w j‖ ≤ M) :
     (planeWeightedShift v w M hM hw).adjoint =
@@ -89,5 +83,4 @@ theorem planeWeightedShift_adjoint (v : Site) (w : Site → ℂ) (M : ℝ)
   change star (star (w p)*f p)*g (p+v) = star (f p)*(w p*g (p+v))
   rw [star_mul,star_star,mul_assoc]
 
-#print axioms planeWeightedShift_adjoint
 end ExtendedHarper

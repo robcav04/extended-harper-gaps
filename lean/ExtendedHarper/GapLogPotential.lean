@@ -1,6 +1,6 @@
+import Mathlib.Analysis.Calculus.ParametricIntegral
 import ExtendedHarper.PlaneGreenDerivative
 import ExtendedHarper.OriginalLatticeFloor
-import Mathlib.Analysis.Calculus.ParametricIntegral
 
 /-! Real logarithmic potential on a gap, using the site spectral measure
 on its compact subtype. -/
@@ -101,6 +101,4 @@ theorem cfcHom_gap_inverse (H : PlaneOperator) (hH : IsSelfAdjoint H)
     _ = (↑u⁻¹ : PlaneOperator)*((u : PlaneOperator)*cfcHom hH g) := by rw [← mul_assoc,Units.inv_mul,one_mul]
     _ = _ := by rw [hprod',mul_one]
 
-#print axioms gapLogPotential_eq_siteLogPotential
-#print axioms cfcHom_gap_inverse
 end ExtendedHarper

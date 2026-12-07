@@ -1,5 +1,5 @@
-import ExtendedHarper.JacobiProjective
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+import ExtendedHarper.JacobiProjective
 
 /-! The projective angle measured in half-turns. This branch lies in
 [0,1), is continuous off the horizontal line, and records the crossing
@@ -145,6 +145,4 @@ theorem fourier_principalProjectiveAngle {v : Fin 2 → ℝ} (hv : v ≠ 0) :
     rw [he,complex_projective_of_arg _ hz,realProjectiveValue,projectiveUpperRep]
     split_ifs <;> simp
 
-#print axioms principalProjectiveAngle_half_floor
-#print axioms fourier_principalProjectiveAngle
 end ExtendedHarper

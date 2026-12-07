@@ -1,7 +1,7 @@
 import ExtendedHarper.Covariance
 
-/-! Counts and edges in §2.1. Work with the actual closed CDF; no atomless
-hypothesis is needed for either infimum formula. -/
+/-! Integrated density of states and gap edges (§2.1). We work with the closed CDF; no
+atomlessness is needed for either infimum formula. -/
 
 noncomputable section
 
@@ -57,9 +57,8 @@ theorem integratedCount_eq_of_no_spectrum (H : PlaneOperator) (hs : IsSelfAdjoin
     rw [hpre, measure_empty]
   simp [hz]
 
-
-/-- Every bounded spectral gap has a unique interior count and its two
-endpoints are exactly the manuscript's quantile infima. -/
+/-- Every bounded spectral gap has a unique interior value of the integrated density of
+states, and its two endpoints are the gap edges `E_N^-`, `E_N^+` (§2.1). -/
 theorem boundedGap_eq_edges (α : ℝ) (t : Hoppings) {l r E : ℝ}
     (hg : BoundedGap (hamiltonian α t) l r) (hlE : l < E) (hEr : E < r) :
     let H := hamiltonian α t
@@ -107,7 +106,7 @@ theorem boundedGap_eq_edges (α : ℝ) (t : Hoppings) {l r E : ℝ}
       intro x hx
       exact csInf_le ⟨r, hrlo⟩ (hafter x hx)
 
-/-- Irrationality makes the manuscript's integer label unique. -/
+/-- At irrational flux the label of a filling is unique. -/
 theorem filling_injective (α : ℝ) (hα : Irrational α) :
     Function.Injective (filling α) := by
   rintro ⟨n,m⟩ ⟨n',m'⟩ he
@@ -123,10 +122,6 @@ theorem filling_injective (α : ℝ) (hα : Irrational α) :
     have hf : (m : ℝ) - (m' : ℝ) ≠ 0 := by exact_mod_cast hmd
     apply (eq_div_iff hf).2
     linarith only [he]
-
-#print axioms boundedGap_eq_edges
-#print axioms filling_injective
-
 
 private theorem integratedCount_norm_tails (H : PlaneOperator) (hs : IsSelfAdjoint H) :
     let B := ‖H‖ * ‖(1 : PlaneOperator)‖ + 1
@@ -151,7 +146,6 @@ private theorem integratedCount_norm_tails (H : PlaneOperator) (hs : IsSelfAdjoi
       intro e
       exact (hb e).2.le.trans hE
     simp [hp]
-
 
 private theorem quantileSets_nonempty_bddBelow (A : PlaneOperator) (hs : IsSelfAdjoint A)
     {N : ℝ} (hN₀ : 0 < N) (hN₁ : N < 1) :
@@ -204,8 +198,8 @@ private theorem quantile_count_bounds (H : PlaneOperator) (hs : IsSelfAdjoint H)
     obtain ⟨e, he, heE⟩ := exists_lt_of_csInf_lt hr hE
     exact (show N < integratedCount H e from he).trans_le (hmono heE.le)
 
-/-- The actual CDF on the open interval between the two quantile edges.
-The same fact is used to recover a label's count in manuscript §6.3. -/
+/-- The integrated density of states between the two gap edges equals `N` (§2.1); the
+same fact recovers the label of a gap in §6.3. -/
 theorem integratedCount_eq_inside_edges (H : PlaneOperator) (hs : IsSelfAdjoint H)
     {N E : ℝ} (hN₀ : 0 < N) (hN₁ : N < 1)
     (hl : leftEdge H N < E) (hr : E < rightEdge H N) :
@@ -220,9 +214,9 @@ private theorem quantileInf_le_add_of_shift {S T : Set ℝ} {δ : ℝ}
     sub_le_iff_le_add.mpr (csInf_le hT (h x hx))
   linarith
 
-/-- The last step of the finite-square argument in §2.1. The closed-CDF
-sandwich shifts both defining superlevel sets, even at atoms and even
-when the two nominal edges coincide. -/
+/-- Comparison of gap edges from a comparison of integrated densities of states, as used
+for the Lipschitz edges of Appendix A.3. The closed-CDF sandwich shifts both defining
+superlevel sets, also at atoms and when the two edges coincide. -/
 theorem edges_shift_bound_of_count_comparison {H K : PlaneOperator}
     (hsH : IsSelfAdjoint H) (hsK : IsSelfAdjoint K)
     {N δ : ℝ} (hN₀ : 0 < N) (hN₁ : N < 1)
@@ -246,8 +240,6 @@ theorem edges_shift_bound_of_count_comparison {H K : PlaneOperator}
       (show N < integratedCount K x from hx).trans_le (hKH x)
   exact ⟨abs_le.mpr ⟨by linarith, by linarith⟩, abs_le.mpr ⟨by linarith, by linarith⟩⟩
 
-#print axioms edges_shift_bound_of_count_comparison
-
 /-- The CDF is constant in a small open interval about a resolvent energy. -/
 theorem integratedCount_locally_constant (H : PlaneOperator) (hs : IsSelfAdjoint H)
     (E : ℝ) (hE : E ∉ realSpectrum H) :
@@ -262,7 +254,7 @@ theorem integratedCount_locally_constant (H : PlaneOperator) (hs : IsSelfAdjoint
   rw [Metric.mem_ball, Real.dist_eq, abs_lt]
   exact ⟨by linarith [he.1], by linarith [he.2]⟩
 
-/-- The converse in §2.1: two distinct nominal edges bound a true gap. -/
+/-- The converse in §2.1: two distinct gap edges bound a spectral gap. -/
 theorem edges_boundedGap (α : ℝ) (t : Hoppings) (N : ℝ) (hN₀ : 0 < N) (hN₁ : N < 1)
     (hgap : leftEdge (hamiltonian α t) N < rightEdge (hamiltonian α t) N) :
     BoundedGap (hamiltonian α t) (leftEdge (hamiltonian α t) N)
@@ -304,7 +296,5 @@ theorem edges_boundedGap (α : ℝ) (t : Hoppings) (N : ℝ) (hN₀ : 0 < N) (hN
     change F x < F y at ht
     rw [hp x hLx (hxe.trans her), hp y (hel.trans hey) hyR] at ht
     exact (lt_irrefl N) ht
-
-#print axioms edges_boundedGap
 
 end ExtendedHarper

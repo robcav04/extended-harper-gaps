@@ -1,10 +1,10 @@
-import ExtendedHarper.JacobiMoments
-import ExtendedHarper.DirectIntegralSpectrum
-import ExtendedHarper.FiniteSquareLimit
 import Mathlib.MeasureTheory.Measure.GiryMonad
 import Mathlib.Analysis.InnerProductSpace.Positive
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
+import ExtendedHarper.JacobiMoments
+import ExtendedHarper.DirectIntegralSpectrum
+import ExtendedHarper.FiniteSquareLimit
 
 /-! The row site probability from the longitudinal rowOrigin, with the same
 continuous-calculus construction as the plane probability. -/
@@ -91,9 +91,6 @@ instance (H : RowOperator) (hH : IsSelfAdjoint H) :
     IsProbabilityMeasure (rowEnergyMeasure H hH) :=
   by unfold rowEnergyMeasure; infer_instance
 
-#print axioms integral_rowSiteMeasure
-
-
 theorem integral_rowEnergyMeasure_continuous (H : RowOperator) (hH : IsSelfAdjoint H)
     (f : ℝ → ℝ) (hf : Continuous f) :
     ∫ e, f e ∂rowEnergyMeasure H hH = rowMeanReal (cfc f H) := by
@@ -111,7 +108,7 @@ private theorem rowMeanReal_eq_eval (A : RowOperator) : rowMeanReal A = (A rowOr
   rw [lp.inner_single_left]
   simp
 
-/-- The actual probability at the origin of an eastward row. -/
+/-- The probability at the origin of an eastward row. -/
 def eastwardRowMeasure (α : ℝ) (t : Hoppings) (φ : AddCircle PhasePeriod) : Measure ℝ :=
   rowEnergyMeasure (eastwardJacobiOperator α t φ) (eastwardJacobiOperator_selfAdjoint α t φ)
 
@@ -231,7 +228,7 @@ theorem continuous_integral_eastwardRow (α : ℝ) (t : Hoppings) (f : ℝ → �
   linarith
 
 /-- All continuous tests of the plane site probability are the phase mean
-of their expectations in the actual row site probabilities. -/
+of their expectations in the row site probabilities. -/
 theorem phase_mean_site_integral (α : ℝ) (t : Hoppings) (f : ℝ → ℝ) (hf : Continuous f) :
     (∫ e, f e ∂siteEnergyMeasure (hamiltonian α t) (hamiltonian_selfAdjoint α t)) =
       ∫ φ, (∫ e, f e ∂eastwardRowMeasure α t φ) ∂μ₀ := by
@@ -261,9 +258,6 @@ theorem phase_mean_site_integral (α : ℝ) (t : Hoppings) (f : ℝ → ℝ) (hf
   change dist _ (∫ φ, G f φ ∂μ₀) ≤ _
   rw [phase_mean_poly α t q] at hp
   linarith
-
-#print axioms continuous_integral_eastwardRow
-#print axioms phase_mean_site_integral
 
 private theorem cutoff_integral_tendsto_cdf (ν : Measure ℝ) [IsProbabilityMeasure ν] (E : ℝ) :
     Tendsto (fun n => ∫ e, countCutoff E n e ∂ν) atTop (nhds (ν.real (Iic E))) := by
@@ -297,8 +291,6 @@ theorem integratedCount_eq_phase_mean_rowCDF (α : ℝ) (t : Hoppings) (E : ℝ)
       rw [Real.norm_of_nonneg (countCutoff_nonneg E n e)]
       exact countCutoff_le_one E n e
   · exact Eventually.of_forall fun φ => cutoff_integral_tendsto_cdf (eastwardRowMeasure α t φ) E
-
-#print axioms integratedCount_eq_phase_mean_rowCDF
 
 private theorem measurable_eastwardRow_CDF (α : ℝ) (t : Hoppings) (E : ℝ) :
     Measurable (fun φ => (eastwardRowMeasure α t φ).real (Iic E)) := by
@@ -339,9 +331,8 @@ theorem siteEnergyMeasure_eq_bind_rows (α : ℝ) (t : Hoppings) :
     ofReal_integral_eq_lintegral_ofReal hi (Eventually.of_forall fun _ => ENNReal.toReal_nonneg)] at hh
   exact hh.trans (lintegral_congr fun _ => ENNReal.ofReal_toReal (measure_ne_top _ _))
 
-#print axioms siteEnergyMeasure_eq_bind_rows
-/-- Compactly supported probabilities with identical power moments agree.
-The route is exactly the polynomial approximation used for the row exchange. -/
+/-- Compactly supported probabilities with the same power moments agree, by polynomial
+approximation, as for the exchange in §2.2. -/
 theorem compact_probability_eq_of_moments (ν ν' : Measure ℝ)
     [IsProbabilityMeasure ν] [IsProbabilityMeasure ν'] (M : ℝ)
     (hν : ∀ᵐ e ∂ν, e ∈ Icc (-M) M) (hν' : ∀ᵐ e ∂ν', e ∈ Icc (-M) M)

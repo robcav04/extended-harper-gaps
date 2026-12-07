@@ -1,8 +1,8 @@
+import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import ExtendedHarper.PeriodicBondHolonomy
 import ExtendedHarper.RationalBlochMoments
 import ExtendedHarper.RationalCircleMeans
 import ExtendedHarper.RationalPhysicalTransfer
-import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 
 /-! The finite boundary-wrap Bloch matrix is the twisted physical Jacobi row. -/
 
@@ -82,6 +82,4 @@ theorem periodicPhysicalBloch_logdet_circleAverage (p : ℤ) (q : ℕ) (hq : 0 <
   rw [integral_add_right_eq_self (μ := μ₀) (fun ψ => F (fourier 1 ψ)) χ]
   exact fourier_one_integral_circleAverage F
 
-#print axioms boundaryTorusBlock_eq_complexJacobiTwist
-#print axioms periodicPhysicalBloch_logdet_circleAverage
 end ExtendedHarper

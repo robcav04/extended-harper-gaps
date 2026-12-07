@@ -50,5 +50,4 @@ theorem cocycleLyapunov_avalancheNormalize (A : JacobiCocycle) (ω : 𝕋)
   rw [hL₀]
   exact tendsto_nhds_unique hL hL'
 
-#print axioms cocycleLyapunov_avalancheNormalize
 end ExtendedHarper

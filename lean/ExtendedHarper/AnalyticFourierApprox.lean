@@ -1,5 +1,5 @@
-import ExtendedHarper.OrbitFourierTail
 import Mathlib.Analysis.Complex.CauchyIntegral
+import ExtendedHarper.OrbitFourierTail
 import ExtendedHarper.AnalyticDetSquareRootCocycle
 
 /-! Quantitative trigonometric approximation of periodic analytic functions. -/
@@ -203,8 +203,6 @@ theorem strip_holomorphic_fourierTruncation_bound {f : C(PhaseCircle, ℂ)} {F :
     (Real.exp_lt_one_iff.mpr (neg_neg_of_pos ha)) hM ?_ K p
   exact strip_holomorphic_fourierCoeff_bound ha.le hF hper hreal hbound
 
-#print axioms strip_holomorphic_fourierTruncation_bound
-
 local notation "M₂" => Matrix (Fin 2) (Fin 2) ℂ
 
 /-- Finite products of a periodic holomorphic matrix cocycle stay in the same
@@ -292,46 +290,4 @@ theorem analytic_orbitProduct_fourierTruncation_entry {A : ℂ → M₂} {a B : 
   intro p
   exact strip_holomorphic_fourierTruncation_bound ha hF hp hf hbound K p
 
-#print axioms analytic_orbitProduct_fourierTruncation_entry
-
-/-- A cutoff linear in the number of factors suffices for any prescribed
-geometric decay rate. The constants are uniform over the rotation frequency and
-every cocycle with the given strip width and entry bound. -/
-theorem analytic_orbitProduct_fourierTruncation_linear {a B ρ : ℝ}
-    (ha : 0 < a) (hB₀ : 0 ≤ B) (hρ : 0 < ρ) :
-    ∃ L : ℕ, ∃ C : ℝ, 0 < C ∧ ∀ {A : ℂ → M₂}
-      (_hA : ∀ i j, DifferentiableOn ℂ (fun z => A z i j) {z : ℂ | |z.im| ≤ a})
-      (_hper : Function.Periodic A (PhasePeriod : ℂ))
-      (_hB : ∀ z : ℂ, |z.im| ≤ a → ∀ i j, ‖A z i j‖ ≤ B)
-      (ω : ℝ) (N : ℕ) (i j : Fin 2),
-      ∃ f : C(PhaseCircle, ℂ),
-        (∀ x : ℝ,
-          f x = analyticDetOrbitProduct A (fun n => (x : ℂ) + ((n : ℝ) * ω : ℝ)) N i j) ∧
-        ∀ p : PhaseCircle, ‖f p - fourierTruncation f (frequencyWindow (L*N)) p‖ ≤ C * ρ^N := by
-  let r := Real.exp (-a)
-  have hr : 0 < r := Real.exp_pos _
-  have hr₁ : r < 1 := Real.exp_lt_one_iff.mpr (neg_neg_of_pos ha)
-  let D := max (2*B) 1
-  have hD : 0 < D := zero_lt_one.trans_le (le_max_right _ _)
-  obtain ⟨L, hL⟩ := exists_pow_lt_of_lt_one (div_pos hρ hD) hr₁
-  have hDL : D * r^L ≤ ρ := by
-    rw [mul_comm]
-    exact ((lt_div_iff₀ hD).mp hL).le
-  let C := 2*r/(1-r)
-  have hC : 0 < C := div_pos (mul_pos two_pos hr) (sub_pos.mpr hr₁)
-  refine ⟨L, C, hC, ?_⟩
-  intro A hA hper hB ω N i j
-  obtain ⟨f, hf, hE⟩ :=
-    analytic_orbitProduct_fourierTruncation_entry ha hA hper hB ω N (L*N) i j
-  refine ⟨f, hf, fun p => (hE p).trans ?_⟩
-  change 2 * (2*B)^N * r^(L*N+1) / (1-r) ≤ C * ρ^N
-  calc
-    _ = C * ((2*B) * r^L)^N := by dsimp only [C]; rw [pow_succ, pow_mul, mul_pow]; ring
-    _ ≤ C * (D * r^L)^N := mul_le_mul_of_nonneg_left
-      (pow_le_pow_left₀ (by positivity) (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)) _)
-      hC.le
-    _ ≤ C * ρ^N := mul_le_mul_of_nonneg_left
-      (pow_le_pow_left₀ (by positivity) hDL _) hC.le
-
-#print axioms analytic_orbitProduct_fourierTruncation_linear
 end ExtendedHarper

@@ -114,8 +114,6 @@ private theorem avalanche_dimless (A : ℕ → M₂) (hd : ∀ k, ‖(A k).det�
       field_simp [hm.ne']
       linarith
 
-#print axioms avalanche_dimless
-
 private theorem avalancheProduct_det (A : ℕ → M₂) (n : ℕ) :
     (avalancheProduct A n).det = ∏ k ∈ Finset.range n, (A k).det := by
   induction n with
@@ -191,8 +189,6 @@ theorem avalanche_short_chain (A : ℕ → M₂) (hd : ∀ k, ‖(A k).det‖ = 
               ∑ k ∈ Finset.range (n+1), Real.log ‖A k‖)) := by ring
     simpa only [Nat.add_sub_cancel,Eq] using h
 
-#print axioms avalanche_short_chain
-
 theorem avalancheProduct_eq_cocycle_blocks (A : JacobiCocycle) (ω : AddCircle PhasePeriod)
     (N m : ℕ) (φ : AddCircle PhasePeriod) :
     avalancheProduct (fun k => jacobiCocycleProduct A ω N (φ+(k*N) • ω)) m =
@@ -202,7 +198,7 @@ theorem avalancheProduct_eq_cocycle_blocks (A : JacobiCocycle) (ω : AddCircle P
   | succ m ih =>
     rw [avalancheProduct,ih,Nat.succ_mul,jacobiCocycleProduct_add]
 
-/-- Apply short-chain avalanche directly to blocks of an actual cocycle.
+/-- Apply short-chain avalanche directly to blocks of a cocycle.
 This is a pointwise estimate. Its hypotheses on the good phase set
 still need the indicated large-deviation estimates. -/
 theorem avalanche_short_cocycle_blocks (A : JacobiCocycle) (ω : AddCircle PhasePeriod)
@@ -226,5 +222,4 @@ theorem avalanche_short_cocycle_blocks (A : JacobiCocycle) (ω : AddCircle Phase
   rw [avalancheProduct_eq_cocycle_blocks] at hh
   exact hh
 
-#print axioms avalanche_short_cocycle_blocks
 end ExtendedHarper

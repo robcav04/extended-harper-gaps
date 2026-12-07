@@ -1,6 +1,6 @@
 import ExtendedHarper.RationalCellFourier
 
-/-! The longitudinal Bloch transform of the actual eastward directed
+/-! The longitudinal Bloch transform of the eastward directed
 row shifts, prior to rephasing the finite cell. -/
 
 noncomputable section
@@ -106,7 +106,5 @@ theorem longitudinalBloch_hop (p : ℤ) (q : ℕ) (hq : 0 < q) (φ : ℝ) (v : S
   rw [hz,map_smul,map_smul]
   congr 1
   exact longitudinalBloch_hop_point p q hq φ v n j
-
-#print axioms longitudinalBloch_hop
 
 end ExtendedHarper

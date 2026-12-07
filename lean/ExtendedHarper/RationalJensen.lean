@@ -1,5 +1,5 @@
-import ExtendedHarper.RationalWindingPeriods
 import Mathlib.Analysis.Polynomial.MahlerMeasure
+import ExtendedHarper.RationalWindingPeriods
 
 /-! The single-circle Jensen steps used twice in the rational
 determinant bound, with the monomial clearing the Laurent denominator. -/
@@ -62,8 +62,5 @@ theorem windingLaurent_jensen_low (a b c : ℂ) (ha : a ≠ 0) :
   apply Real.log_le_log (norm_pos_iff.mpr ha)
   simpa only [windingQuadratic_coeff_zero,Nat.choose_zero_right,Nat.cast_one,one_mul] using
     Polynomial.norm_coeff_le_choose_mul_mahlerMeasure 0 (windingQuadratic a b c)
-
-#print axioms windingLaurent_jensen_high
-#print axioms windingLaurent_jensen_low
 
 end ExtendedHarper

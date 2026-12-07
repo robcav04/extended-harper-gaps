@@ -99,5 +99,4 @@ theorem finiteGrowth_detOne_length_le (A : JacobiCocycle) (ω : 𝕋) (hc : Cont
   exact (abs_sub ..).trans ((add_le_add (jacobiCocycle_logMean_length_le A ω hc hdet hK hA n r) hr).trans_eq
     (by ring))
 
-#print axioms finiteGrowth_detOne_length_le
 end ExtendedHarper

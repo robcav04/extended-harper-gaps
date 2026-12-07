@@ -1,5 +1,5 @@
-import ExtendedHarper.RotationSmallDivisors
 import Mathlib.Analysis.PSeries
+import ExtendedHarper.RotationSmallDivisors
 
 /-! Binning the values of a separated rotation orbit by the distance to
 the nearest integer. There is at most one phase on each side in each
@@ -68,8 +68,6 @@ theorem signedRotationBin_injOn (ω : ℝ) {a : ℤ} {q : ℕ}
   simp only [Int.cast_zero,sub_zero] at hround
   exact (not_le.mpr hlt) (hs.trans hround)
 
-#print axioms signedRotationBin_injOn
-
 theorem signedRotationBin_sum_le (ω : ℝ) {a : ℤ} {q : ℕ}
     (hq : 0 < q) (hc : Int.gcd (q : ℤ) a = 1)
     (hω : |ω-(a : ℝ)/(q : ℝ)| < (q : ℝ)⁻¹^2)
@@ -88,8 +86,6 @@ theorem signedRotationBin_sum_le (ω : ℝ) {a : ℤ} {q : ℕ}
     _ ≤ ∑ p ∈ (Finset.univ : Finset Bool) ×ˢ I, v p.2 :=
       Finset.sum_le_sum_of_subset_of_nonneg hs (fun p hp _ => hv p.2 (Finset.mem_product.mp hp).2)
     _ = _ := by rw [Finset.sum_product]; simp [Finset.sum_const,nsmul_eq_mul,I]
-
-#print axioms signedRotationBin_sum_le
 
 def rotationFejerBinMajorant (q R : ℕ) (j : ℤ) : ℝ :=
   if j = 0 then 1 else ((q : ℝ)/((R : ℝ)*(j : ℝ)))^2
@@ -140,8 +136,6 @@ theorem rational_approximant_fejer_bin_sum (ω : ℝ) {a : ℤ} {q R : ℕ}
   (Finset.sum_le_sum (fun m _ => orbitGeometric_sq_le_rotationBin ω hq hR m)).trans
     (signedRotationBin_sum_le ω hq hc hω S hS _
       (fun j _ => by unfold rotationFejerBinMajorant; split <;> positivity))
-
-#print axioms rational_approximant_fejer_bin_sum
 
 def inverseSquareIntMass : ℝ := ∑' m : ℤ, 1/((m : ℝ)^2)
 
@@ -204,9 +198,6 @@ theorem rational_approximant_fejer_initial_block_bound (ω : ℝ) {a : ℤ} {q R
     rw [← Finset.mul_sum,← mul_assoc]
     exact mul_le_mul_of_nonneg_left (finite_inv_square_sum_le_mass _) (mul_nonneg (by norm_num) (sq_nonneg _))
 
-#print axioms rational_approximant_fejer_block_bound
-#print axioms rational_approximant_fejer_initial_block_bound
-
 theorem rational_approximant_fejer_initial_weighted_bound (ω : ℝ) {a : ℤ} {q R : ℕ}
     (hq : 0 < q) (hR : 0 < R) (hc : Int.gcd (q : ℤ) a = 1)
     (hω : |ω-(a : ℝ)/(q : ℝ)| < (q : ℝ)⁻¹^2)
@@ -247,8 +238,6 @@ theorem rational_approximant_fejer_initial_weighted_bound (ω : ℝ) {a : ℤ} {
         (Real.sqrt C * Real.sqrt C) * Real.sqrt 2 * (q/(R : ℝ)) by ring,Real.mul_self_sqrt hC]
       ring
 
-#print axioms rational_approximant_fejer_initial_weighted_bound
-
 theorem rational_approximant_fejer_outer_weighted_bound (ω : ℝ) {a : ℤ} {q R L : ℕ}
     (hq : 0 < q) (hR : 0 < R) (hL : 0 < L) (hc : Int.gcd (q : ℤ) a = 1)
     (hω : |ω-(a : ℝ)/(q : ℝ)| < (q : ℝ)⁻¹^2)
@@ -270,5 +259,4 @@ theorem rational_approximant_fejer_outer_weighted_bound (ω : ℝ) {a : ℤ} {q 
       exact mul_le_mul_of_nonneg_left (rational_approximant_fejer_block_bound ω hq hR hc hω S hS)
         (inv_nonneg.mpr hL'.le)
 
-#print axioms rational_approximant_fejer_outer_weighted_bound
 end ExtendedHarper

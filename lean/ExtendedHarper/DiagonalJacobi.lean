@@ -103,10 +103,6 @@ theorem diagonalJacobiOperator_selfAdjoint (α : ℝ) (t : Hoppings) (φ : AddCi
     simp
   simp [diagonalJacobiOperator, hon, add_comm, add_assoc]
 
-#print axioms transverse_diagonal_row
-#print axioms diagonalJacobiOperator_apply
-#print axioms diagonalJacobiOperator_selfAdjoint
-
 theorem diagonalBond_zero_angle (α : ℝ) (t : Hoppings) (j : ℤ) :
     let θ := (2*(j : ℝ)+1)*Real.pi*α
     diagonalBond α t 0 j = (t.southeast : ℂ) +
@@ -118,7 +114,7 @@ theorem diagonalOnsite_zero_angle (α : ℝ) (t : Hoppings) (j : ℤ) :
     eastwardSiteEnergy α t 0 j = 2*t.north*Real.cos (2*(j : ℝ)*Real.pi*α) := by
   simpa using eastwardSiteEnergy_at_angle α 0 t j
 
-/-- The exact coefficients of equation (3.1) on the restoring path. -/
+/-- The coefficients (3.1) of the southeast Jacobi operator on the restoring path. -/
 theorem restoring_mirror_coefficients (α C D x y s : ℝ) (j : ℤ) :
     let θ := (2*(j : ℝ)+1)*Real.pi*α
     diagonalBond α (restoringHops C D x y s) 0 j =
@@ -158,8 +154,7 @@ theorem diagonalJacobiOperator_reflect (α : ℝ) (t : Hoppings) (f : Row) :
   rw [← hh, show -(j-1) = -j+1 by ring, show -(j+1) = -j-1 by ring]
   ring
 
-/-- Lemma 6.1 applied to the actual zero-phase row, not an abstract
-reflection-symmetric surrogate. -/
+/-- Lemma 6.1 applied to the phase-zero southeast Jacobi operator `J₀`. -/
 theorem diagonalJacobi_origin_resolvent_ne_zero (α : ℝ) (t : Hoppings) (z : ℂ)
     (hz : z ∉ spectrum ℂ (diagonalJacobiOperator α t 0)) :
     inner ℂ rowOrigin (resolvent (diagonalJacobiOperator α t 0) z rowOrigin) ≠ 0 := by
@@ -167,8 +162,5 @@ theorem diagonalJacobi_origin_resolvent_ne_zero (α : ℝ) (t : Hoppings) (z : �
   exact ⟨fun j => conj (diagonalBond α t 0 (j-1)),
     fun j => (eastwardSiteEnergy α t 0 j : ℂ), diagonalBond α t 0,
     diagonalJacobiOperator_apply α t 0⟩
-
-#print axioms diagonalJacobiOperator_reflect
-#print axioms diagonalJacobi_origin_resolvent_ne_zero
 
 end ExtendedHarper

@@ -1,7 +1,7 @@
 import ExtendedHarper.JacobiRows
 import ExtendedHarper.MirrorResponse
 
-/-! The eastward Jacobi formula defines an actual bounded self-adjoint
+/-! The eastward Jacobi formula defines a bounded self-adjoint
 operator on each phase fibre. -/
 
 noncomputable section
@@ -9,7 +9,6 @@ noncomputable section
 namespace ExtendedHarper
 
 open scoped ComplexConjugate InnerProductSpace
-
 
 private theorem row_twoToReal : (2 : ENNReal).toReal = 2 := by norm_num
 
@@ -111,7 +110,7 @@ private theorem eastwardBond_norm_le (α : ℝ) (t : Hoppings) (φ : AddCircle P
         ‖(t.northeast : ℂ) * eastwardWeight α j (1,1) φ‖ := add_le_add_left (norm_add_le _ _) _
     _ = _ := by simp [eastwardWeight_norm, Real.norm_eq_abs]
 
-private theorem eastwardSiteEnergy_norm_le (α : ℝ) (t : Hoppings) (φ : AddCircle PhasePeriod) (j : ℤ) :
+theorem eastwardSiteEnergy_norm_le (α : ℝ) (t : Hoppings) (φ : AddCircle PhasePeriod) (j : ℤ) :
     ‖(eastwardSiteEnergy α t φ j : ℂ)‖ ≤ 2 * |t.north| := by
   unfold eastwardSiteEnergy
   rw [Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_mul, abs_of_pos (by norm_num : 0 < (2 : ℝ))]
@@ -146,8 +145,5 @@ theorem eastwardJacobiOperator_selfAdjoint (α : ℝ) (t : Hoppings) (φ : AddCi
     ext f j
     simp
   simp [eastwardJacobiOperator, hon, add_comm, add_assoc]
-
-#print axioms eastwardJacobiOperator_apply
-#print axioms eastwardJacobiOperator_selfAdjoint
 
 end ExtendedHarper

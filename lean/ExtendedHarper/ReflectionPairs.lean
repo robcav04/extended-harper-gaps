@@ -1,9 +1,9 @@
+import Mathlib.Algebra.BigOperators.Intervals
 import ExtendedHarper.ReflectionTilings
 import ExtendedHarper.RestoringSymmetries
-import Mathlib.Algebra.BigOperators.Intervals
 
-/-! The second equality in (3.5): opposite midpoint angles are paired
-and the odd central factor is retained with its sign. -/
+/-! Lemma 3.1, Step 3: opposite midpoint angles are paired, `L(θ) L(-θ) = 𝒫(θ)`, and for
+odd `h` the unpaired central factor is kept with its sign. -/
 
 noncomputable section
 
@@ -28,13 +28,6 @@ private theorem midpoint_pair_relation (w : ℝ) (R : ℤ) (h j : ℕ) (hj : j <
 theorem midpoint_pair_phase (w : ℝ) (R : ℤ) (h j : ℕ) (hj : j < h) :
     phase (midpointAngle w R h (h-1-j)) = phase (-midpointAngle w R h j) := by
   rw [midpoint_pair_relation w R h j hj, phase_add, phase_int_twopi, mul_one]
-
-private theorem midpoint_pair_mark (w : ℝ) (R : ℤ) (h j : ℕ) (hj : j < h) (x y P : ℝ) :
-    restoredMark x y P (midpointAngle w R h (h-1-j)) =
-      restoredMark x y P (midpointAngle w R h j) := by
-  unfold restoredMark
-  rw [midpoint_pair_relation w R h j hj, Real.cos_add_int_mul_two_pi, Real.sin_add_int_mul_two_pi]
-  simp
 
 private theorem phase_int_pi (R : ℤ) : phase (R*Real.pi) = (-1 : ℂ)^R := by
   unfold phase
@@ -114,19 +107,6 @@ theorem midpoint_factor_product (w : ℝ) (R : ℤ) (h : ℕ)
     have := mem_range.mp hj
     omega
 
-#print axioms midpoint_factor_product
-
-theorem physicalFactor_eq_midpointFactor (w : ℝ) (R : ℤ) (h j : ℕ) (u v y : ℂ) :
-    physicalFactor (phase (2*w)) (phase (R*Real.pi-h*w)) (phase w) u v y j =
-      markFactor u v y (midpointAngle w R h j) := by
-  unfold physicalFactor markFactor
-  dsimp only
-  rw [phase_pow, ← phase_add, ← phase_add]
-  have hh : w + (R*Real.pi-h*w+(j : ℝ)*(2*w)) = midpointAngle w R h j := by
-    unfold midpointAngle
-    ring
-  rw [hh]
-
 theorem midpoint_factor_product_ne_zero_iff (w : ℝ) (R : ℤ) (h : ℕ)
     (x y P : ℝ) (u v : ℂ) (hs : u+v = (x : ℂ)) (hp : u*v = (P : ℂ)) :
     (∏ j : Fin h, markFactor u v y (midpointAngle w R h j.val)) ≠ 0 ↔
@@ -147,83 +127,7 @@ theorem midpoint_factor_product_ne_zero_iff (w : ℝ) (R : ℤ) (h : ℕ)
     have he : restoredMark x y P (midpointAngle w R h j) = 0 := by exact_mod_cast hh.symm
     exact hn j hj' he
 
-theorem intermediate_detuning_product_ne_zero (α : ℝ) (hα : Irrational α) (R : ℤ)
-    (h : ℕ) (c : ℂ) (hc : c ≠ 0) :
-    let w := Real.pi * α
-    let q := phase (2*w)
-    let k := phase (R*Real.pi-h*w)
-    (∏ j ∈ range (h-1), (freeEnergy q k c 0 - freeEnergy q k c (j+1))) ≠ 0 := by
-  dsimp only
-  set w := Real.pi*α
-  set q := phase (2*w)
-  set k := phase (R*Real.pi-h*w)
-  apply prod_ne_zero_iff.mpr
-  intro j hj
-  have hj' := mem_range.mp hj
-  apply detuning_ne_zero q k c h (j+1) (phase_ne_zero _) (phase_ne_zero _) hc
-    (resonant_phase w R h)
-  · intro n hn
-    change phase (2*(Real.pi*α)) ^ n ≠ 1
-    rw [← mul_assoc]
-    exact phase_pow_ne_one_of_irrational α hα n hn
-  · omega
-  · omega
-
-/-- Both equalities of (3.5), with the denominator and numerator from the
-actual determinant path, including the signed middle factor. -/
-theorem manuscript_paired_reflection_formula (α : ℝ) (hα : Irrational α) (R : ℤ)
-    (h : ℕ) (hh : 0 < h) (C D x y : ℝ) (hc : (C : ℂ) ≠ 0) (u v : ℂ)
-    (huv : u*v = ((C*D : ℝ) : ℂ)) (hs : u+v = (x : ℂ)) :
-    let w := Real.pi * α
-    let q := phase (2*w)
-    let k := phase (R*Real.pi-h*w)
-    let η := phase w
-    let Z := fun j : ℕ => η*k*q^j
-    let δ := fun j : ℕ => freeEnergy q k (C : ℂ) 0 - freeEnergy q k (C : ℂ) j
-    let den := ∏ j ∈ range (h-1), δ (j+1)
-    tilingWeight (fun j => (y : ℂ)+(x : ℂ)*Z j)
-      (fun j => (D : ℂ)*(k*q^(j+1))*δ (j+1)) 0 h / den =
-      (((y : ℂ)+(-1 : ℂ)^R*(x : ℂ))^(h%2) *
-        ∏ j ∈ range (h/2), (restoredMark x y (C*D) (midpointAngle w R h j) : ℂ)) / den := by
-  dsimp only
-  have hp := manuscript_forward_tiling_formula α hα R h hh (C : ℂ) (D : ℂ) u v y hc
-    (by simpa only [Complex.ofReal_mul] using huv)
-  dsimp only at hp
-  rw [hs] at hp
-  rw [hp]
-  simp_rw [physicalFactor_eq_midpointFactor]
-  rw [midpoint_factor_product _ R h x y (C*D) u v hs huv]
-
-/-- At irrational flux the determinant amplitude is nonzero exactly when
-every printed mark is nonzero. -/
-theorem manuscript_reflection_ne_zero_iff (α : ℝ) (hα : Irrational α) (R : ℤ)
-    (h : ℕ) (hh : 0 < h) (C D x y : ℝ) (hc : (C : ℂ) ≠ 0) (u v : ℂ)
-    (huv : u*v = ((C*D : ℝ) : ℂ)) (hs : u+v = (x : ℂ)) :
-    let w := Real.pi * α
-    let q := phase (2*w)
-    let k := phase (R*Real.pi-h*w)
-    let η := phase w
-    let Z := fun j : ℕ => η*k*q^j
-    let δ := fun j : ℕ => freeEnergy q k (C : ℂ) 0 - freeEnergy q k (C : ℂ) j
-    let den := ∏ j ∈ range (h-1), δ (j+1)
-    tilingWeight (fun j => (y : ℂ)+(x : ℂ)*Z j)
-      (fun j => (D : ℂ)*(k*q^(j+1))*δ (j+1)) 0 h / den ≠ 0 ↔
-      ∀ j < h, restoredMark x y (C*D) (midpointAngle w R h j) ≠ 0 := by
-  dsimp only
-  have hp := manuscript_forward_tiling_formula α hα R h hh (C : ℂ) (D : ℂ) u v y hc
-    (by simpa only [Complex.ofReal_mul] using huv)
-  dsimp only at hp
-  rw [hs] at hp
-  rw [hp, div_ne_zero_iff]
-  simp_rw [physicalFactor_eq_midpointFactor]
-  rw [midpoint_factor_product_ne_zero_iff _ R h x y (C*D) u v hs huv]
-  exact and_iff_left (intermediate_detuning_product_ne_zero α hα R h C hc)
-
-#print axioms manuscript_paired_reflection_formula
-#print axioms manuscript_reflection_ne_zero_iff
-
-/-- The angles of the determinant are the angles in Theorem 1.1,
-with exactly the manuscript's integer and flux normalization. -/
+/-- The midpoint angles of Lemma 3.1 are the angles (1.2) of Theorem 1.1. -/
 theorem midpointAngle_eq_markAngle (α : ℝ) (label : ℤ × ℤ) (j : ℕ) :
     midpointAngle (Real.pi*α) (1-label.1) label.2.natAbs j = markAngle α label j := by
   unfold midpointAngle markAngle
@@ -238,10 +142,8 @@ theorem restoredMark_eq_original (t : Hoppings) (x y θ : ℝ)
   unfold restoredMark
   ring
 
-#print axioms midpointAngle_eq_markAngle
-
-/-- The two roots used in (3.5) always exist, including the repeated
-and nonreal cases. -/
+/-- The roots `u + v = x`, `u v = C D` of Lemma 3.1 exist, including the repeated and
+nonreal cases. -/
 theorem exists_reflection_roots (x P : ℝ) :
     ∃ u v : ℂ, u+v = (x : ℂ) ∧ u*v = (P : ℂ) := by
   let Δ := x^2-4*P
@@ -258,7 +160,5 @@ theorem exists_reflection_roots (x P : ℝ) :
   have hp : d^2 = (x : ℂ)^2 - 4*(P : ℂ) := by simpa only [Δ, Complex.ofReal_sub,
     Complex.ofReal_pow, Complex.ofReal_mul, Complex.ofReal_ofNat] using hd
   linear_combination -hp/4
-
-#print axioms exists_reflection_roots
 
 end ExtendedHarper.Reflection

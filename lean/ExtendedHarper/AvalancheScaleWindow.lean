@@ -1,6 +1,6 @@
+import Mathlib.Data.Nat.Log
 import ExtendedHarper.AvalancheIteration
 import ExtendedHarper.AvalancheLengthRounding
-import Mathlib.Data.Nat.Log
 
 /-! Iterate the short scale step and then round the last step to an
 arbitrary prescribed length, as required in the moderate-gap case. -/
@@ -75,9 +75,6 @@ theorem avalanche_radix_choice {R N T J : ℕ} (hR : 2 ≤ R) (hN : 0 < N)
   rw [show j+1+1=2+j by omega,pow_add] at hu
   exact ⟨by simpa only [mul_assoc] using hl,by simpa only [mul_assoc] using hu⟩
 
-#print axioms avalanche_iteration_guard
-#print axioms avalanche_radix_choice
-
 theorem finiteGrowth_rounded_short_step (A : JacobiCocycle) (ω : 𝕋)
     (hA : Continuous A) {K : ℝ} (hK : 2 ≤ K)
     (hdet : ∀ φ, ‖(A φ).det‖ = 1) (hAn : ∀ φ, ‖A φ‖ ≤ K)
@@ -134,8 +131,6 @@ theorem finiteGrowth_rounded_short_step (A : JacobiCocycle) (ω : 𝕋)
   refine (abs_add_le ..).trans ((add_le_add (hLen.trans hratio) (hs.trans (add_le_add le_rfl hcorr))).trans_eq ?_)
   dsimp [L]
   ring
-
-#print axioms finiteGrowth_rounded_short_step
 
 /-- The fixed-approximant window (Bourgain–Jitomirskaya Lemma 7):
 iterate on a geometric subsequence, then cover every prescribed end scale
@@ -212,8 +207,6 @@ theorem finiteGrowth_short_scale_window (A : JacobiCocycle) (ω : 𝕋)
     exact he
   exact ⟨hfinal T hlo (by omega), hfinal (T+T) (by omega) hupper2⟩
 
-#print axioms finiteGrowth_short_scale_window
-
 /-- Include end scales below the fixed radix in the window, retaining their
 explicit rounding error. This is used at the last step of the large-gap case. -/
 theorem finiteGrowth_short_scale_window_with_remainder (A : JacobiCocycle) (ω : 𝕋)
@@ -277,5 +270,4 @@ theorem finiteGrowth_short_scale_window_with_remainder (A : JacobiCocycle) (ω :
       exact (h.trans hε).trans (le_mul_of_one_le_left hε₀ (by linarith [Nat.cast_nonneg (α := ℝ) J]))
     exact ⟨h₁.trans (add_le_add hε' hratio),h₂.trans (add_le_add hε' hratio)⟩
 
-#print axioms finiteGrowth_short_scale_window_with_remainder
 end ExtendedHarper

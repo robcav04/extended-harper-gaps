@@ -1,5 +1,3 @@
-import ExtendedHarper.MagneticTrace
-import ExtendedHarper.PolynomialApprox
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -12,9 +10,11 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 import Mathlib.Analysis.Calculus.UniformLimitsDeriv
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Isometric
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import ExtendedHarper.MagneticTrace
+import ExtendedHarper.PolynomialApprox
 
-/-! The polynomial stage of the trace derivative (2.2), §2.1 lines 119–123.
-Differentiate each factor of a power, then rotate each term in the trace. -/
+/-! The polynomial stage of the trace derivative (Proposition 5.1, Step 5):
+differentiate each factor of a power, then cycle each term in the trace per site. -/
 
 noncomputable section
 
@@ -86,9 +86,6 @@ theorem hasDerivAt_trace_polynomial (τ : A →L[ℝ] V)
 
 end Generic
 
-#print axioms hasDerivAt_trace_polynomial
-
-
 section FunctionalCalculus
 
 open Set Filter Topology Polynomial
@@ -131,55 +128,6 @@ private theorem trace_uniform_of_cfc_uniform (τ : A →L[ℝ] V)
       have hh : M * (ε / (2*M)) = ε / 2 := by field_simp
       rw [hh]
       linarith
-
-/-- Limit step in (2.2): uniform approximation of the test and its first
-derivative on the common spectral interval transports the polynomial trace
-formula along a differentiable path with bounded derivative. -/
-theorem hasDerivAt_trace_cfc_of_polynomial_approx (τ : A →L[ℝ] V)
-    (hτ : ∀ a b, τ (a*b) = τ (b*a)) {I K : Set ℝ} (hI : IsOpen I)
-    {H D : ℝ → A} {f f' : ℝ → ℝ} {B : ℝ} {s : ℝ} (hs : s ∈ I)
-    (hH : ∀ t ∈ I, p (H t)) (hder : ∀ t ∈ I, HasDerivAt H (D t) t)
-    (hK : ∀ t ∈ I, spectrum ℝ (H t) ⊆ K) (hD : ∀ t ∈ I, ‖D t‖ ≤ B) (hB : 0 ≤ B)
-    (hf : ContinuousOn f K) (hf' : ContinuousOn f' K)
-    (q : ℕ → ℝ[X]) (hq : TendstoUniformlyOn (fun n => (q n).eval) f atTop K)
-    (hq' : TendstoUniformlyOn (fun n => (q n).derivative.eval) f' atTop K) :
-    HasDerivAt (fun t => τ (cfc f (H t))) (τ (cfc f' (H s)*D s)) s := by
-  have h₁ := trace_uniform_of_cfc_uniform τ hK (D := fun _ => (1 : A))
-    (B := ‖(1 : A)‖) (fun _ _ => le_rfl) (norm_nonneg _)
-    (fun n => (q n).continuous.continuousOn) hf hq
-  have h₂ := trace_uniform_of_cfc_uniform τ hK hD hB
-    (fun n => (q n).derivative.continuous.continuousOn) hf' hq'
-  refine hasDerivAt_of_tendstoUniformlyOn (f := fun n t => τ (cfc (q n).eval (H t)))
-    hI h₂ ?_ ?_ hs
-  · exact Filter.Eventually.of_forall (fun n t ht => by
-      rw [cfc_polynomial _ _ (hH t ht)]
-      have hf := hasDerivAt_trace_polynomial τ hτ (hder t ht) (q n)
-      have he : ∀ x ∈ I, τ (aeval (H x) (q n)) = τ (cfc ((q n).eval) (H x)) := by
-        intro x hx
-        rw [cfc_polynomial _ _ (hH x hx)]
-      exact hf.congr_of_eventuallyEq (Filter.eventually_of_mem (hI.mem_nhds ht) (fun x hx => (he x hx).symm)))
-  · intro x hx
-    simpa only [mul_one] using h₁.tendsto_at hx
-
-#print axioms hasDerivAt_trace_cfc_of_polynomial_approx
-
-
-/-- The trace derivative (2.2), with the paper's common compact energy
-interval. Proved by the product rule, cyclicity and integration of
-polynomial approximants to the derivative. -/
-theorem hasDerivAt_trace_cfc (τ : A →L[ℝ] V)
-    (hτ : ∀ a b, τ (a*b) = τ (b*a)) {I : Set ℝ} (hI : IsOpen I)
-    {H D : ℝ → A} {f f' : ℝ → ℝ} {B a b s : ℝ} (hs : s ∈ I)
-    (hH : ∀ t ∈ I, p (H t)) (hder : ∀ t ∈ I, HasDerivAt H (D t) t)
-    (hK : ∀ t ∈ I, spectrum ℝ (H t) ⊆ Icc a b)
-    (hD : ∀ t ∈ I, ‖D t‖ ≤ B) (hB : 0 ≤ B)
-    (hf : ∀ e ∈ Icc a b, HasDerivAt f (f' e) e) (hf' : ContinuousOn f' (Icc a b)) :
-    HasDerivAt (fun t => τ (cfc f (H t))) (τ (cfc f' (H s)*D s)) s := by
-  obtain ⟨q,hq,hq'⟩ := simultaneous_polynomial_approximation f f' hf hf'
-  exact hasDerivAt_trace_cfc_of_polynomial_approx τ hτ hI hs hH hder hK hD hB
-    (HasDerivAt.continuousOn hf) hf' q hq hq'
-
-#print axioms hasDerivAt_trace_cfc
 
 open MeasureTheory
 
@@ -269,7 +217,6 @@ theorem hasDerivAt_trace_cfc_integrated [CompleteSpace V] (τ : A →L[ℝ] V)
 
 end FunctionalCalculus
 
-
 section Magnetic
 
 open Set
@@ -298,21 +245,6 @@ theorem magneticTraceReal_cyclic (α : ℝ) (A B : magneticAlgebra α) :
     magneticTraceReal α (A*B) = magneticTraceReal α (B*A) :=
   originTrace_cyclic α A.property B.property
 
-/-- (2.2) for the actual magnetic trace, at fixed field. -/
-theorem hasDerivAt_magnetic_trace_cfc (α : ℝ) {I : Set ℝ} (hI : IsOpen I)
-    {H D : ℝ → magneticAlgebra α} {f f' : ℝ → ℝ} {B a b s : ℝ} (hs : s ∈ I)
-    (hH : ∀ t ∈ I, IsSelfAdjoint (H t))
-    (hder : ∀ t ∈ I, HasDerivAt H (D t) t)
-    (hK : ∀ t ∈ I, spectrum ℝ (H t) ⊆ Icc a b)
-    (hD : ∀ t ∈ I, ‖D t‖ ≤ B) (hB : 0 ≤ B)
-    (hf : ∀ e ∈ Icc a b, HasDerivAt f (f' e) e) (hf' : ContinuousOn f' (Icc a b)) :
-    HasDerivAt (fun t => magneticTraceReal α (cfc f (H t)))
-      (magneticTraceReal α (cfc f' (H s)*D s)) s :=
-  hasDerivAt_trace_cfc (magneticTraceReal α) (magneticTraceReal_cyclic α)
-    hI hs hH hder hK hD hB hf hf'
-
-#print axioms hasDerivAt_magnetic_trace_cfc
-
 /-- The magnetic trace formula by the integrated polynomial proof. -/
 theorem hasDerivAt_magnetic_trace_cfc_integrated (α : ℝ) {I : Set ℝ} (hI : IsOpen I)
     {H D : ℝ → magneticAlgebra α} {f f' : ℝ → ℝ} {B a b s : ℝ} (hs : s ∈ I)
@@ -326,8 +258,6 @@ theorem hasDerivAt_magnetic_trace_cfc_integrated (α : ℝ) {I : Set ℝ} (hI : 
       (magneticTraceReal α (cfc f' (H s)*D s)) s :=
   hasDerivAt_trace_cfc_integrated (magneticTraceReal α) (magneticTraceReal_cyclic α)
     hI hs hH hder hDc hK hD hB hf hf'
-
-#print axioms hasDerivAt_magnetic_trace_cfc_integrated
 
 end Magnetic
 

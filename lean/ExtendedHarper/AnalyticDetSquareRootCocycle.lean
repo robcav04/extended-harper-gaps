@@ -85,6 +85,4 @@ theorem analyticDetJacobiLogMean_eq (A : JacobiCocycle) (g : AddCircle PhasePeri
   funext φ
   rw [analyticDetJacobiProduct_norm_eq A g ω n φ (fun _ => hg _) (fun _ => hsq _)]
 
-#print axioms analyticDetOrbitProduct_norm_eq
-#print axioms analyticDetJacobiLogMean_eq
 end ExtendedHarper

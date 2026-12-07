@@ -1,8 +1,8 @@
-import ExtendedHarper.PlaneVacancy
-import ExtendedHarper.FermiProjection
 import Mathlib.Analysis.Normed.Algebra.GelfandFormula
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import ExtendedHarper.PlaneVacancy
+import ExtendedHarper.FermiProjection
 
 /-! For a real gap energy the origin resolvent is real and its derivative
 is the negative squared norm of the unit-force response. -/
@@ -57,8 +57,6 @@ theorem planeRealGreen_deriv_neg {H : PlaneOperator} (hH : IsSelfAdjoint H)
   have h := norm_pos_iff.mpr (planeResolvent_origin_ne_zero hE)
   exact neg_neg_of_pos (sq_pos_of_pos h)
 
-#print axioms planeRealGreen_hasDerivAt
-
 theorem originTrace_resolvent_im_zero (H : PlaneOperator) (hH : IsSelfAdjoint H) (E : ℝ) :
     (originTrace (resolvent H (E : ℂ))).im = 0 := by
   let R := resolvent H (E : ℂ)
@@ -93,14 +91,4 @@ theorem planeRealGreen_strictAntiOn_gap {H : PlaneOperator} (hH : IsSelfAdjoint 
     (planeRealGreen_hasDerivAt hH (hgap E hE)).continuousAt.continuousWithinAt) ?_
   exact fun E hE => planeRealGreen_deriv_neg hH (hgap E (interior_subset hE))
 
-theorem planeVacancy_energy_unique_in_gap {H : PlaneOperator} (hH : IsSelfAdjoint H)
-    {l r E F : ℝ} (hgap : ∀ E ∈ Set.Ioo l r, (E : ℂ) ∉ spectrum ℂ H)
-    (hE : E ∈ Set.Ioo l r) (hF : F ∈ Set.Ioo l r)
-    (hv : ∃ v, PlaneVacancyMode H (E : ℂ) v) (hw : ∃ v, PlaneVacancyMode H (F : ℂ) v) :
-    E = F := by
-  apply (planeRealGreen_strictAntiOn_gap hH hgap).injOn hE hF
-  rw [(planeVacancy_iff_realGreen_zero hH (hgap E hE)).mp hv,
-    (planeVacancy_iff_realGreen_zero hH (hgap F hF)).mp hw]
-
-#print axioms planeVacancy_energy_unique_in_gap
 end ExtendedHarper

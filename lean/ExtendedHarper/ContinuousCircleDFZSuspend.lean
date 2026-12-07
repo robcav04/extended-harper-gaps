@@ -89,35 +89,6 @@ theorem continuousCircleDFZSuspend_flow (x t : ℝ) :
       continuousCircleDFZSuspend α a b E ha hE (x+α,t) :=
   circleSuspensionExtend_flow α _ x t
 
-theorem continuousCircleDFZSuspend_on_strip (x : ℝ) {u : ℝ} (hu : u ∈ Icc (0 : ℝ) 1) :
-    continuousCircleDFZSuspend α a b E ha hE (x,u) =
-      continuousCircleDFZStrip α a b E ha hE (x,u) := by
-  unfold continuousCircleDFZSuspend
-  have hh : u ∈ Icc ((0 : ℤ) : ℝ) (((0 : ℤ) : ℝ)+1) := by simpa using hu
-  simpa only [Int.cast_zero,zero_mul,add_zero,sub_zero] using
-    circleSuspensionExtend_on_strip α _ (continuousCircleDFZStrip_seam α a b E ha hE) 0 (x,u) hh
-
-/-- The global suspension map in complex unit-circle coordinates. -/
-def continuousCircleDFZLambda (z : ℝ × ℝ) : ℂ :=
-  dfzCircleHomeomorph (continuousCircleDFZSuspend α a b E ha hE z)
-
-theorem continuousCircleDFZLambda_continuous :
-    Continuous (continuousCircleDFZLambda α a b E ha hE) :=
-  continuous_subtype_val.comp (dfzCircleHomeomorph.continuous.comp
-    (continuousCircleDFZSuspend_continuous α a b E ha hE))
-
-theorem continuousCircleDFZLambda_norm (z : ℝ × ℝ) :
-    ‖continuousCircleDFZLambda α a b E ha hE z‖ = 1 :=
-  Circle.norm_coe _
-
-theorem continuousCircleDFZLambda_on_phase (x : ℝ) {u : ℝ} (hu : u ∈ Icc (0 : ℝ) 1) :
-    continuousCircleDFZLambda α a b E ha hE (x,u) =
-      continuousCircleDFZLocalValue α a b E (unitPhase x,u) := by
-  unfold continuousCircleDFZLambda
-  rw [continuousCircleDFZSuspend_on_strip α a b E ha hE x hu]
-  simp only [continuousCircleDFZStrip,dite_eq_left hu]
-  exact congrArg (fun c : Circle => (c : ℂ)) (dfzCircleHomeomorph.apply_symm_apply _)
-
 theorem fourier_continuousCircleDFZStrip (x : ℝ) {u : ℝ} (hu : u ∈ Icc (0 : ℝ) 1) :
     fourier 1 (continuousCircleDFZStrip α a b E ha hE (x,u)) =
       continuousCircleDFZLocalValue α a b E (unitPhase x,u) := by
@@ -167,68 +138,4 @@ theorem continuousCircleDFZSuspend_drift :
     (continuousCircleDFZSuspend_periodic α a b E ha hE)
     (continuousCircleDFZSuspend_flow α a b E ha hE)
 
-/-- Express the cover map in rectangular torus coordinates rather
-than suspension coordinates. -/
-private def dfzTorusPlane (x t : ℝ) : 𝕋₁ :=
-  continuousCircleDFZSuspend α a b E ha hE (x-t*α,t)
-
-private theorem dfzTorusPlane_periodic_x (t : ℝ) :
-    Function.Periodic (fun x => dfzTorusPlane α a b E ha hE x t) 1 := by
-  intro x
-  simp only [dfzTorusPlane,show x+1-t*α = (x-t*α)+1 by ring]
-  exact continuousCircleDFZSuspend_periodic α a b E ha hE (x-t*α) t
-
-private theorem dfzTorusPlane_periodic_t (x : ℝ) :
-    Function.Periodic (dfzTorusPlane α a b E ha hE x) 1 := by
-  intro t
-  simp only [dfzTorusPlane,continuousCircleDFZSuspend_flow]
-  rw [show x-(t+1)*α+α = x-t*α by ring]
-
-private theorem dfzTorusPlane_lift_periodic (x : 𝕋₁) :
-    Function.Periodic (fun t => (dfzTorusPlane_periodic_x α a b E ha hE t).lift x) 1 := by
-  obtain ⟨s,rfl⟩ := QuotientAddGroup.mk_surjective x
-  intro t
-  simpa only [Function.Periodic.lift_coe] using dfzTorusPlane_periodic_t α a b E ha hE s t
-
-/-- The DFZ angle map descends to the actual torus after shearing by
-the rotation number. This statement does not replace the singular seams
-with a nonvanishing approximation. -/
-def continuousCircleDFZTorus (z : 𝕋₁ × 𝕋₁) : 𝕋₁ :=
-  (dfzTorusPlane_lift_periodic α a b E ha hE z.1).lift z.2
-
-theorem continuousCircleDFZTorus_repr (x t : ℝ) :
-    continuousCircleDFZTorus α a b E ha hE ((x : 𝕋₁),(t : 𝕋₁)) =
-      continuousCircleDFZSuspend α a b E ha hE (x-t*α,t) := by
-  simp only [continuousCircleDFZTorus,Function.Periodic.lift_coe,dfzTorusPlane]
-
-theorem continuousCircleDFZTorus_continuous :
-    Continuous (continuousCircleDFZTorus α a b E ha hE) := by
-  have hquot : IsOpenQuotientMap ((↑) : ℝ → 𝕋₁) :=
-    ⟨QuotientAddGroup.mk_surjective, AddCircle.continuous_mk' 1,
-      QuotientAddGroup.isOpenMap_coe⟩
-  apply (hquot.prodMap hquot).isQuotientMap.continuous_iff.mpr
-  have hmap : Continuous (fun z : ℝ × ℝ => (z.1-z.2*α,z.2)) := by fun_prop
-  have hc := (continuousCircleDFZSuspend_continuous α a b E ha hE).comp hmap
-  simpa only [Function.comp_def, Prod.map,continuousCircleDFZTorus_repr] using hc
-
-/-- The two constructions agree exactly on the Harper specialization,
-including the chosen value in the complementary part of the cover strip. -/
-theorem continuousCircleDFZStrip_eastward (α : ℝ) (hα : Irrational α)
-    (t : Hoppings) (E : ℝ) (hE : (E : ℂ) ∉ spectrum ℂ (hamiltonian α t))
-    (z : ℝ × ℝ) :
-    continuousCircleDFZStrip α (eastwardCircleBondSample α t) (eastwardCircleSiteSample α t) E
-      (fun φ => show 0 ≤ ‖eastwardBond α t φ 0‖ from norm_nonneg _) (fun φ => by
-        rw [continuousCircleJacobi_eastward,eastwardModulusRow_spectrum α hα]
-        exact hE) z =
-      dfzStripTest α hα t E hE z := by
-  unfold continuousCircleDFZStrip dfzStripTest
-  split_ifs with hz
-  · unfold dfzCircleHomeomorph
-    congr 1
-    exact Subtype.ext (continuousCircleDFZLocalValue_eastward α t E _)
-  · rfl
-
-#print axioms continuousCircleDFZSuspend_drift
-#print axioms continuousCircleDFZLambda_on_phase
-#print axioms continuousCircleDFZTorus_continuous
 end ExtendedHarper

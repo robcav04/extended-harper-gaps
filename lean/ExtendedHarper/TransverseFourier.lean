@@ -1,10 +1,9 @@
+import Mathlib.Analysis.Fourier.AddCircle
 import ExtendedHarper.Covariance
 import ExtendedHarper.LandauGauge
-import Mathlib.Analysis.Fourier.AddCircle
 
-/-! The partial Fourier transform in §2.2. The minus sign in synthesis
-is fixed by the paper's convention that a straight hop evaluates at
-`(j+u,k+v)`, not at `(j-u,k-v)`. -/
+/-! The partial Fourier transform of §2.2. The minus sign in the synthesis is fixed by
+the convention that a straight hop evaluates at `(j+u,k+v)`, not at `(j-u,k-v)`. -/
 
 noncomputable section
 
@@ -127,7 +126,5 @@ theorem transverseFourier_origin :
       (@fourierLp PhasePeriod phasePeriod_pos 2 _ 0) := by
   change transverseFourier (siteVector (0,0)) = _
   simpa only [neg_zero] using transverseFourier_siteVector 0 0
-
-#print axioms transverseFourier_siteVector
 
 end ExtendedHarper

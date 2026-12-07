@@ -62,6 +62,4 @@ theorem fourierRows_ae_mem (u : FourierRows) :
   have he := ENNReal.toReal_mono hφ.ne hsum
   simpa [ENNReal.toReal_sum, ENNReal.toReal_pow, Real.rpow_two] using he
 
-#print axioms fourierRows_sq_eq_lintegral
-
 end ExtendedHarper

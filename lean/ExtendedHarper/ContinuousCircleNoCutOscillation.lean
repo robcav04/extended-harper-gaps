@@ -143,8 +143,6 @@ theorem continuousCircleDrift_count_bound_terminal (α : ℝ) (a b : C(AddCircle
   constructor <;>
     nlinarith only [h₁.1,h₁.2,h₂.1,h₂.2,h₃.1,h₃.2,le_abs_self ρ,(abs_le.mp (le_rfl : |ρ| ≤ |ρ|)).1]
 
-#print axioms continuousCircleDrift_count_bound_terminal
-
 /-- At the same energy, the fractions above it converge to the line's
 drift along the cofinal lengths whose terminal Dirichlet node is nonzero. -/
 theorem continuousCircleDrift_exists_cofinal (α : ℝ) (a b : C(AddCircle PhasePeriod,ℝ))
@@ -177,5 +175,4 @@ theorem continuousCircleDrift_exists_cofinal (α : ℝ) (a b : C(AddCircle Phase
   · simpa [div_eq_mul_inv] using
       ((tendsto_inv_atTop_zero.comp ((tendsto_natCast_atTop_atTop (R := ℝ)).comp hL)).const_mul (B+2+|ρ|))
 
-#print axioms continuousCircleDrift_exists_cofinal
 end ExtendedHarper

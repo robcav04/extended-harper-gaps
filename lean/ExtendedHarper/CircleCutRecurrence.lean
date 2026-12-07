@@ -1,6 +1,6 @@
-import ExtendedHarper.JacobiPhase
 import Mathlib.Dynamics.Ergodic.AddCircleAdd
 import Mathlib.Dynamics.Ergodic.Conservative
+import ExtendedHarper.JacobiPhase
 
 /-! The ergodic alternative needed for DFZ Case 2. For an arbitrary
 measurable cut set of positive phase measure, almost every trajectory
@@ -94,5 +94,4 @@ theorem phaseCircle_ae_orbit_avoids_null (α : ℝ) {s : Set 𝕋} (hzero : μ�
   change ∀ᵐ φ ∂μ₀, φ ∉ (fun φ : 𝕋 => φ+longitudinalRotation α j) ⁻¹' s
   exact measure_eq_zero_iff_ae_notMem.mp hh
 
-#print axioms irrationalPhaseCircle_ae_recurrent
 end ExtendedHarper

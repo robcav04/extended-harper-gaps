@@ -3,10 +3,10 @@ import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic
 
-/-! Algebra behind rigidity of the count along a continuous gap.
-The elementary nearby-projection intertwiner is also used in the
-Borgnia–Faust–Li formalization (arXiv:2610.42120v1, Appendix C.5).
-This is an independent proof using the pinned Mathlib. -/
+/-! Rigidity of the integrated density of states along a continuous gap: the algebra of
+Kato's intertwiner for nearby projections (§2.1, stability of the filling). The same
+intertwiner appears in the Borgnia–Faust–Li formalisation (arXiv:2610.42120v1, Appendix
+C.5); the proof here is independent of it. -/
 
 noncomputable section
 
@@ -81,8 +81,6 @@ theorem trace_eq_of_nearby_projections {S : Type*} (τ : A → S)
     ‖(P-Q)*(2*P-1)‖ ≤ ‖P-Q‖ * ‖2*P-1‖ := norm_mul_le _ _
     _ = ‖P-Q‖ := by rw [reflection_norm_one P hP hs, mul_one]
     _ < 1 := hd
-
-#print axioms trace_eq_of_nearby_projections
 
 end NormedProjection
 

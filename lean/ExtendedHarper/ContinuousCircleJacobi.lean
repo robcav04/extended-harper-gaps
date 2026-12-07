@@ -1,6 +1,6 @@
 import ExtendedHarper.JacobiSuspensionPhase
 
-/-! Actual bounded Jacobi operators sampled from arbitrary continuous
+/-! Bounded Jacobi operators sampled from arbitrary continuous
 real functions on the phase circle. An off-diagonal sampler may vanish;
 no invertibility of the bond or special trigonometric shape is used. -/
 
@@ -155,15 +155,6 @@ theorem continuousCircleJacobi_spectrum_eq (α : ℝ) (hα : Irrational α) (a b
   spectrum_family_eq_of_irrational α hα _ (continuous_continuousCircleJacobi α a b)
     (continuousCircleJacobi_rotate α a b) φ ψ
 
-theorem continuousCircleJacobi_gapColumn_rotate (α : ℝ) (hα : Irrational α) (a b : C(𝕋, ℝ))
-    {E : ℝ} (hE : (E : ℂ) ∉ spectrum ℂ (continuousCircleJacobi α a b 0))
-    (φ : 𝕋) (m k : ℤ) :
-    rowGapColumn (continuousCircleJacobi α a b (φ+longitudinalRotation α m)) E k =
-      longitudinalShift m (rowGapColumn (continuousCircleJacobi α a b φ) E (k+m)) := by
-  refine rowGapColumn_shift ?_ ?_ m (continuousCircleJacobi_rotate_apply α a b φ m) k
-  · simpa only [continuousCircleJacobi_spectrum_eq α hα a b φ 0] using hE
-  · simpa only [continuousCircleJacobi_spectrum_eq α hα a b (φ+longitudinalRotation α m) 0] using hE
-
 /-- The nonnegative continuous bond sampler for the physical eastwards row. -/
 def eastwardCircleBondSample (α : ℝ) (t : Hoppings) : C(𝕋, ℝ) :=
   ⟨fun φ => ‖eastwardBond α t φ 0‖, (eastwardBond_continuous_phase α t 0).norm⟩
@@ -180,9 +171,4 @@ theorem continuousCircleJacobi_eastward (α : ℝ) (t : Hoppings) (φ : 𝕋) :
     eastwardCircleBondSample,eastwardCircleSiteSample,ContinuousMap.coe_mk,
     eastwardBond,eastwardSiteEnergy,eastwardWeight_rotate,zero_add]
 
-#print axioms continuousCircleJacobi_selfAdjoint
-#print axioms continuous_continuousCircleJacobi
-#print axioms continuousCircleJacobi_spectrum_eq
-#print axioms continuousCircleJacobi_gapColumn_rotate
-#print axioms continuousCircleJacobi_eastward
 end ExtendedHarper

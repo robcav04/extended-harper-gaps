@@ -175,5 +175,4 @@ theorem rowUnstableData_invariant {J : RowOperator} {E : ℝ}
     refine ⟨c*a j,mul_ne_zero hc ha,?_⟩
     rw [he,Matrix.mulVec_smul,hT,smul_smul]
 
-#print axioms rowUnstableData_invariant
 end ExtendedHarper

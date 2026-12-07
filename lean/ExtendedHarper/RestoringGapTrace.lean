@@ -2,7 +2,8 @@ import ExtendedHarper.QuadrantResponse
 import ExtendedHarper.GapLogPotential
 import ExtendedHarper.SmoothCutoff
 
-/-! The fixed smooth logarithmic energy test for (2.2) in manuscript §5. -/
+/-! The smooth logarithmic test function at fixed gap energy for the trace derivative of
+Proposition 5.1, Step 5. -/
 
 noncomputable section
 open Set Filter Topology MeasureTheory
@@ -57,8 +58,6 @@ theorem smoothLogCutoff_deriv {E d e : ℝ} (hd : 0 < d) (he : 2*d < (E-e)^2) :
   simp only [id_eq]
   norm_num
   field_simp
-
-#print axioms smoothLogCutoff_deriv
 
 local instance gapTracePlaneRealAlgebra : NormedAlgebra ℝ PlaneOperator :=
   NormedAlgebra.restrictScalars ℝ ℂ PlaneOperator
@@ -128,8 +127,6 @@ theorem eventually_planeGap_separated {H : ℝ → PlaneOperator} (hH : Continuo
     simpa only [sq_abs, show e-E = -(E-e) by ring,neg_sq] using h
   nlinarith
 
-#print axioms eventually_planeGap_separated
-
 /-- The logarithmic trace derivative at an energy kept fixed in an open
 gap. The single cutoff agrees with the logarithm on every nearby spectrum. -/
 theorem hasDerivAt_gapLogPotential_path (α : ℝ) {H D : ℝ → PlaneOperator}
@@ -198,49 +195,12 @@ theorem hasDerivAt_gapLogPotential_path (α : ℝ) {H D : ℝ → PlaneOperator}
   rw [← hds]
   exact hreal.congr_of_eventuallyEq hsame
 
-#print axioms hasDerivAt_gapLogPotential_path
-
 theorem restoringVelocity_continuous (α C D x y : ℝ) :
     Continuous (fun u : ℝ => hamiltonian α (restoringVelocity C D x y (Real.exp u))) := by
   simp only [hamiltonian,restoringVelocity,pairedHop]
   fun_prop
 
-theorem restoringGapLog_hasDerivAt_logStrength (α C D x y : ℝ) {s E : ℝ}
-    (hE : (E : ℂ) ∉ spectrum ℂ (hamiltonian α (restoringHops C D x y (Real.exp s)))) :
-    HasDerivAt (fun u =>
-      gapLogPotential (hamiltonian α (restoringHops C D x y (Real.exp u)))
-        (hamiltonian_selfAdjoint α _) E)
-      (-2*(quadrantForce α (restoringHops C D x y (Real.exp s)) (E : ℂ)).re) s := by
-  have h := hasDerivAt_gapLogPotential_path α
-    (fun t => hamiltonian_selfAdjoint α (restoringHops C D x y (Real.exp t)))
-    (fun t => hamiltonian_mem_magneticAlgebra α (restoringHops C D x y (Real.exp t)))
-    (fun t => hamiltonian_mem_magneticAlgebra α (restoringVelocity C D x y (Real.exp t)))
-    (fun t => restoringVelocity_hasDerivAt α C D x y t)
-    (restoringVelocity_continuous α C D x y) hE
-  rw [restoringVelocity_trace_force,Complex.mul_re] at h
-  simpa using h
-
 open scoped InnerProductSpace
-
-theorem restoringGapLog_hasDerivAt_at_vacancy {α : ℝ} (hα : Irrational α)
-    (C D x y : ℝ) {s E : ℝ}
-    (hE : (E : ℂ) ∉ spectrum ℂ (hamiltonian α (restoringHops C D x y (Real.exp s))))
-    (hv : originTrace (resolvent (hamiltonian α (restoringHops C D x y (Real.exp s))) (E : ℂ)) = 0) :
-    let v := resolvent (hamiltonian α (restoringHops C D x y (Real.exp s))) (E : ℂ) origin
-    HasDerivAt (fun u =>
-      gapLogPotential (hamiltonian α (restoringHops C D x y (Real.exp u)))
-        (hamiltonian_selfAdjoint α _) E)
-      (2*(inner ℂ (quadrantSiteOperator v) v).re/‖v‖^2) s := by
-  intro v
-  have hh := restoringGapLog_hasDerivAt_logStrength α C D x y hE
-  have hb := quadrantForce_at_vacancy hα (restoringHops C D x y (Real.exp s)) hE hv
-  change quadrantForce α (restoringHops C D x y (Real.exp s)) (E : ℂ) =
-      -(inner ℂ (quadrantSiteOperator v) v / ((‖v‖^2 : ℝ) : ℂ)) at hb
-  rw [hb,Complex.neg_re,Complex.div_ofReal_re] at hh
-  convert hh using 1
-  ring
-
-#print axioms restoringGapLog_hasDerivAt_at_vacancy
 
 /-- Site weights are nonnegative, including the half weights on the axes. -/
 theorem quadrantSiteOperator_inner_nonneg (v : Plane) :
@@ -254,5 +214,4 @@ theorem quadrantSiteOperator_inner_nonneg (v : Plane) :
   rw [quadrantSiteOperator_apply,← smul_eq_mul,inner_smul_left,inner_self_eq_norm_sq_to_K]
   simpa [← Complex.ofReal_pow] using mul_nonneg (quadrantWeight_bounds p).1 (sq_nonneg ‖v p‖)
 
-#print axioms quadrantSiteOperator_inner_nonneg
 end ExtendedHarper

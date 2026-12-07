@@ -1,8 +1,8 @@
 import ExtendedHarper.DiagonalJacobi
 
-/-! The manuscript's direct-integral spectrum argument applied to the
-southeast/north basis: an irrational rotation gives a common phase
-spectrum, which equals the plane spectrum by both trial estimates. -/
+/-! The direct-integral spectrum argument of §2.2 for the southeast/north basis: the
+irrational rotation gives a common spectrum of the phases, which equals the plane
+spectrum by the two trial estimates. -/
 
 noncomputable section
 
@@ -89,7 +89,7 @@ theorem diagonalHamiltonian_spectrum_eq_plane (α : ℝ) (t : Hoppings) :
   simp only [mul_assoc, Units.mul_inv, mul_one] at h
   rw [← h, ← mul_assoc, spectrum.units_conjugate]
 
-/-- Every actual southeast Jacobi row has the original plane spectrum
+/-- Every southeast Jacobi row has the original plane spectrum
 at irrational flux; in particular this applies at the reflected phase. -/
 theorem diagonalJacobi_spectrum_eq_plane (α : ℝ) (hα : Irrational α)
     (t : Hoppings) (ψ : AddCircle PhasePeriod) :
@@ -102,7 +102,5 @@ theorem diagonalJacobi_spectrum_eq_plane (α : ℝ) (hα : Irrational α)
     (diagonalJacobiOperator_selfAdjoint α t) (diagonal_transverseActsBy α t) ψ
     (fun φ => spectrum_family_eq_of_irrational α hα _ (diagonalJacobiOperator_continuous α t)
       (diagonalJacobiOperator_rotate α t) φ ψ)
-
-#print axioms diagonalJacobi_spectrum_eq_plane
 
 end ExtendedHarper

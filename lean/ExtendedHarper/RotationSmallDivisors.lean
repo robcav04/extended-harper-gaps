@@ -1,6 +1,6 @@
-import ExtendedHarper.OrbitFejer
 import Mathlib.Analysis.Normed.Group.AddCircle
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import ExtendedHarper.OrbitFejer
 
 /-! Spacing from a single reduced rational approximation, with no
 Diophantine restriction on the limiting frequency. -/
@@ -74,8 +74,6 @@ theorem rational_approximant_circle_pair_separation (ω : ℝ) {a : ℤ} {q : �
   simpa only [Int.cast_sub,sub_mul] using
     (rational_approximant_circle_separation ω hq hc hω (sub_ne_zero.mpr hkl) hd)
 
-#print axioms rational_approximant_circle_pair_separation
-
 theorem phase_character_sub_one_lower (m : ℤ) (ω : ℝ) :
     4 * ‖(((m : ℝ)*ω : ℝ) : UnitAddCircle)‖ ≤
       ‖fourier m (((2*Real.pi*ω : ℝ) : PhaseCircle)) - 1‖ := by
@@ -110,15 +108,4 @@ theorem phase_character_sub_one_lower (m : ℤ) (ω : ℝ) :
   change 4*|e| ≤ 2*|Real.sin (Real.pi*e)|
   linarith
 
-theorem rational_approximant_character_lower (ω : ℝ) {a : ℤ} {q : ℕ}
-    (hq : 0 < q) (hc : Int.gcd (q : ℤ) a = 1)
-    (hω : |ω-(a : ℝ)/(q : ℝ)| < (q : ℝ)⁻¹^2)
-    {m : ℤ} (hm : m ≠ 0) (hmq : 2*m.natAbs ≤ q) :
-    2/(q : ℝ) ≤ ‖fourier m (((2*Real.pi*ω : ℝ) : PhaseCircle)) - 1‖ := by
-  have h := mul_le_mul_of_nonneg_left (rational_approximant_circle_separation ω hq hc hω hm hmq)
-    (show (0 : ℝ) ≤ 4 by norm_num)
-  exact (le_of_eq (by ring : (2 : ℝ)/(q : ℝ) = 4*(1/(2*(q : ℝ))))).trans
-    (h.trans (phase_character_sub_one_lower m ω))
-
-#print axioms rational_approximant_character_lower
 end ExtendedHarper

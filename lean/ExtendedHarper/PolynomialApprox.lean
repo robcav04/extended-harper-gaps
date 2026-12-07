@@ -4,9 +4,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.ContinuousMap.StoneWeierstrass
 import Mathlib.Tactic
 
-/-! The approximation in manuscript (2.2): approximate the derivative by a
-polynomial, integrate it once, and match the value at the left endpoint.
-The fundamental theorem of calculus gives uniform control of the values. -/
+/-! Polynomial approximation for the trace derivative (Proposition 5.1, Step 5):
+approximate the derivative by a polynomial, integrate it once, and match the value at
+the left endpoint. The fundamental theorem of calculus gives uniform control of the
+values. -/
 
 noncomputable section
 
@@ -104,7 +105,5 @@ theorem simultaneous_polynomial_approximation {a b : ℝ}
     filter_upwards [hz.eventually_lt tendsto_const_nhds hε] with n hn x hx
     rw [dist_comm, dist_eq_norm, show (q n).derivative = r n from anchoredPrimitive_derivative ..]
     exact (hr n x hx).trans hn
-
-#print axioms simultaneous_polynomial_approximation
 
 end ExtendedHarper

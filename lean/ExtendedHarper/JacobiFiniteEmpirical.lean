@@ -1,9 +1,9 @@
+import Mathlib.Analysis.InnerProductSpace.Spectrum
 import ExtendedHarper.FiniteJacobiMoments
 import ExtendedHarper.FiniteMinMax
-import Mathlib.Analysis.InnerProductSpace.Spectrum
 
 /-! The finite Dirichlet empirical eigenvalues: the real Sturm matrix
-and the actual complex row compression have the same multiplicities. -/
+and the complex row compression have the same multiplicities. -/
 
 noncomputable section
 open Matrix Finset Set Filter Topology
@@ -89,5 +89,4 @@ theorem eastwardCompressedEigenvalues_multiset (α : ℝ) (t : Hoppings) (N : �
   simpa [Multiset.map_map,Function.comp_def,eastwardCompressedEigenvalues,compressedRowEigenvalues,
     jacobiFiniteEigenvalues,hA,hM,J,a,b] using hr
 
-#print axioms eastwardCompressedEigenvalues_multiset
 end ExtendedHarper

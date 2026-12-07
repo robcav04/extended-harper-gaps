@@ -71,5 +71,4 @@ theorem circleSuspensionExtend_flow (α : ℝ) (F : ℝ × ℝ → AddCircle (1 
     show x+((⌊t⌋ : ℝ)+1)*α = x+α+(⌊t⌋ : ℝ)*α by ring,
     show t+1-((⌊t⌋ : ℝ)+1) = t-(⌊t⌋ : ℝ) by ring]
 
-#print axioms circleSuspensionExtend_continuous
 end ExtendedHarper

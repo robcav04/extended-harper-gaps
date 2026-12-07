@@ -9,18 +9,6 @@ open scoped Matrix Matrix.Norms.L2Operator
 local notation "𝕋" => AddCircle PhasePeriod
 set_option maxHeartbeats 1000000
 
-theorem phasePolynomial_cocycle_entry (A : JacobiCocycle) (ω : 𝕋) (D : ℕ)
-    (hA : ∀ i j, PhasePolynomial D (fun θ => A θ i j)) (n : ℕ) (i j : Fin 2) :
-    PhasePolynomial (D*n) (fun θ => jacobiCocycleProduct A ω n θ i j) := by
-  induction n generalizing i j with
-  | zero =>
-    simpa only [jacobiCocycleProduct,Nat.mul_zero] using PhasePolynomial.constant ((1 : Matrix (Fin 2) (Fin 2) ℂ) i j)
-  | succ n ih =>
-    simp only [jacobiCocycleProduct,Matrix.mul_apply,Nat.mul_succ,add_comm (D*n)]
-    apply PhasePolynomial.sum
-    intro k _
-    exact ((hA i k).translate (n • ω)).mul (ih k j)
-
 theorem phasePolynomial_det (A : JacobiCocycle) {d : ℕ}
     (hA : ∀ i j, PhasePolynomial d (fun θ => A θ i j)) :
     PhasePolynomial (d+d) (fun θ => (A θ).det) := by
@@ -65,5 +53,4 @@ theorem normalizedLevelTest_zero_bound (A : JacobiCocycle) {d : ℕ}
     exact Complex.ofReal_eq_zero.mp (h θ)
   · exact Or.inr ⟨S,by omega,fun θ hθ => hS θ (Complex.ofReal_eq_zero.mpr hθ)⟩
 
-#print axioms normalizedLevelTest_zero_bound
 end ExtendedHarper

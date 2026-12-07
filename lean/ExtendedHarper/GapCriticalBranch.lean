@@ -1,7 +1,7 @@
-import ExtendedHarper.RestoringGapTrace
-import ExtendedHarper.GapLogDerivative
 import Mathlib.Analysis.Calculus.ImplicitContDiff
 import Mathlib.Analysis.Calculus.FDeriv.Partial
+import ExtendedHarper.RestoringGapTrace
+import ExtendedHarper.GapLogDerivative
 
 /-! The real-energy zero of the origin resolvent follows a differentiable
 branch in the open gap, by the implicit function theorem. -/
@@ -58,8 +58,6 @@ theorem planeGreen_critical_branch {H : ℝ → PlaneOperator} {s E : ℝ}
   exact ⟨F,hg.implicitFunction_apply_self (by simp) hi,hg.contDiffAt_implicitFunction (by simp) hi,
     by simpa [F,g,hz] using hg.eventually_apply_implicitFunction (by simp) hi⟩
 
-#print axioms planeGreen_critical_branch
-
 private theorem gapLogPotential_hasDerivAt_energy {H : PlaneOperator} (hH : IsSelfAdjoint H)
     {E : ℝ} (hE : (E : ℂ) ∉ spectrum ℂ H) :
     HasDerivAt (gapLogPotential H hH) (planeRealGreen H E) E := by
@@ -112,8 +110,6 @@ theorem hasDerivAt_gapLogPotential_moving (α : ℝ) {H D : ℝ → PlaneOperato
   change HasDerivAt (fun t => P t (F t)) (1 * A s (F s) + F' * B s (F s)) s at hh
   rwa [one_mul] at hh
 
-#print axioms hasDerivAt_gapLogPotential_moving
-
 theorem restoringLogPath_contDiff (α C D x y : ℝ) :
     ContDiff ℝ 1 (fun u : ℝ => hamiltonian α (restoringHops C D x y (Real.exp u))) := by
   simp only [hamiltonian,restoringHops,pairedHop,← Complex.ofRealCLM_apply]
@@ -121,33 +117,4 @@ theorem restoringLogPath_contDiff (α C D x y : ℝ) :
 
 open scoped InnerProductSpace
 
-/-- The energy-variation term vanishes at the gap maximum. -/
-theorem restoringGap_height_derivative {α : ℝ} (hα : Irrational α)
-    (C D x y : ℝ) {s : ℝ} {F : ℝ → ℝ} {F' : ℝ} (hF : HasDerivAt F F' s)
-    (hE : (F s : ℂ) ∉ spectrum ℂ (hamiltonian α (restoringHops C D x y (Real.exp s))))
-    (hG : planeRealGreen (hamiltonian α (restoringHops C D x y (Real.exp s))) (F s) = 0) :
-    let v := resolvent (hamiltonian α (restoringHops C D x y (Real.exp s))) (F s : ℂ) origin
-    HasDerivAt (fun t =>
-      gapLogPotential (hamiltonian α (restoringHops C D x y (Real.exp t)))
-        (hamiltonian_selfAdjoint α _) (F t) - Real.log C)
-      (2*(inner ℂ (quadrantSiteOperator v) v).re/‖v‖^2) s := by
-  intro v
-  let H := fun t => hamiltonian α (restoringHops C D x y (Real.exp t))
-  let W := fun t => hamiltonian α (restoringVelocity C D x y (Real.exp t))
-  have hm := hasDerivAt_gapLogPotential_moving α (H := H) (D := W)
-    (fun t => hamiltonian_selfAdjoint α _) (fun t => hamiltonian_mem_magneticAlgebra α _)
-    (fun t => hamiltonian_mem_magneticAlgebra α _) (restoringVelocity_hasDerivAt α C D x y)
-    (restoringVelocity_continuous α C D x y) (restoringLogPath_contDiff α C D x y).contDiffAt hF hE
-  rw [show planeRealGreen (H s) (F s) = 0 from hG,mul_zero,add_zero] at hm
-  have hV := (planeVacancy_iff_realGreen_zero (hamiltonian_selfAdjoint α _) hE).mpr hG
-  have hv := (planeVacancy_iff_resolvent_origin_zero hE).mp hV
-  have hf := restoringGapLog_hasDerivAt_at_vacancy hα C D x y hE hv
-  have hd := (hasDerivAt_gapLogPotential_path α (H := H) (D := W)
-    (fun t => hamiltonian_selfAdjoint α _) (fun t => hamiltonian_mem_magneticAlgebra α _)
-    (fun t => hamiltonian_mem_magneticAlgebra α _) (restoringVelocity_hasDerivAt α C D x y)
-    (restoringVelocity_continuous α C D x y) hE).unique hf
-  rw [hd] at hm
-  exact hm.sub_const _
-
-#print axioms restoringGap_height_derivative
 end ExtendedHarper

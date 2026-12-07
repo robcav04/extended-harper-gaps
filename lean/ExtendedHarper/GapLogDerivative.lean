@@ -66,5 +66,4 @@ theorem gapLogPotential_hasDerivAt {H : PlaneOperator} (hH : IsSelfAdjoint H)
     rfl
   exact he ▸ h
 
-#print axioms gapLogPotential_hasDerivAt
 end ExtendedHarper

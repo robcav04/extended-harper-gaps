@@ -1,6 +1,13 @@
+import Mathlib.Analysis.Convex.Continuous
 import ExtendedHarper.AnalyticPeriodicDetIntegrable
 import ExtendedHarper.AnalyticStripLogNormConvex
-import ExtendedHarper.ShiftedLyapunovConvexity
+import ExtendedHarper.ShiftedJacobiGrowth
+import ExtendedHarper.HorizontalSubmean
+import ExtendedHarper.PeriodicPhysicalBloch
+import ExtendedHarper.RationalBlochLog
+import ExtendedHarper.PeriodRadiusContinuity
+import ExtendedHarper.RationalPotentialUpper
+import ExtendedHarper.ConvexShiftDerivativeBridge
 
 /-! Generic analytic phase-shift cocycles, their growth limits and convexity
 on the whole strip, allowing the horizontal sampling circle to meet
@@ -245,6 +252,4 @@ theorem analyticShiftLyapunov_convex {l r : ℝ} {A : ℂ → TransferMatrix}
   simpa only [smul_eq_mul,mul_div_assoc,add_div] using
     div_le_div_of_nonneg_right hh (Nat.cast_nonneg n : 0 ≤ (n : ℝ))
 
-#print axioms analyticShiftLyapunov_tendsto
-#print axioms analyticShiftLyapunov_convex
 end ExtendedHarper

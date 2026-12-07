@@ -1,6 +1,7 @@
-import ExtendedHarper.AnalyticLogNormSubmean
 import Mathlib.Analysis.Convex.Function
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Analysis.Complex.JensenFormula
+import Mathlib.Analysis.Normed.Module.HahnBanach
 
 /-! A function constant along horizontal lines and satisfying the
 circle submean inequality is convex in its vertical coordinate.
@@ -133,5 +134,4 @@ theorem convexOn_of_vertical_circle_submean {S : Set ℝ} (hS : Convex ℝ S) {f
     simpa only [add_comm] using
       (hsec b a hb ha h _ hx).trans_eq (hcalc b a v u h (by linarith))
 
-#print axioms convexOn_of_vertical_circle_submean
 end ExtendedHarper

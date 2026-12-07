@@ -1,6 +1,6 @@
 import ExtendedHarper.GapCriticalBranch
 
-/-! Manuscript §5, the quadrant identity: the printed lattice sums underlying the
+/-! The quadrant identity (5.2) of Proposition 5.1: the lattice sums behind the
 inner-product form of the gap-height derivative. -/
 
 noncomputable section
@@ -41,44 +41,9 @@ theorem quadrantHeight_hasSum_weighted (v : Plane) :
   simpa only [Function.comp_apply,Complex.reCLM_apply,quadrantHeight_inner_site] using
     (lp.hasSum_inner (quadrantSiteOperator v) v).mapL Complex.reCLM
 
-/-- Both lattice sums in the numerator and denominator converge absolutely. -/
-theorem quadrantHeight_summable_abs (v : Plane) :
-    Summable (fun p : Site => |printedQuadrantWeight p * ‖v p‖^2|) ∧
-      Summable (fun p : Site => |‖v p‖^2|) := by
-  have hw (p : Site) : 0 ≤ printedQuadrantWeight p := by
-    rw [printedQuadrantWeight_eq]
-    exact (quadrantWeight_bounds p).1
-  simp only [abs_mul,abs_of_nonneg (hw _),abs_pow,abs_norm]
-  exact ⟨(quadrantHeight_hasSum_weighted v).summable,(quadrantHeight_hasSum_unweighted v).summable⟩
-
 theorem quadrantHeight_ratio_eq_sums (v : Plane) :
     2*(inner ℂ (quadrantSiteOperator v) v).re/‖v‖^2 =
       2 * ((∑' p : Site, printedQuadrantWeight p * ‖v p‖^2) / (∑' p : Site, ‖v p‖^2)) := by
   rw [(quadrantHeight_hasSum_weighted v).tsum_eq,(quadrantHeight_hasSum_unweighted v).tsum_eq,mul_div_assoc]
 
-/-- A unit-force response gives a strictly positive denominator. -/
-theorem quadrantHeight_response_denominator_pos {H : PlaneOperator} {E : ℂ}
-    (hE : E ∉ spectrum ℂ H) :
-    0 < ∑' p : Site, ‖resolvent H E origin p‖^2 := by
-  rw [(quadrantHeight_hasSum_unweighted (resolvent H E origin)).tsum_eq]
-  exact sq_pos_of_pos (norm_pos_iff.mpr (planeResolvent_origin_ne_zero hE))
-
-/-- The derivative with respect to log restoring strength, in exactly the
-weighted-over-unweighted lattice sum notation of §5. -/
-theorem restoringGap_height_derivative_printed {α : ℝ} (hα : Irrational α)
-    (C D x y : ℝ) {s : ℝ} {F : ℝ → ℝ} {F' : ℝ} (hF : HasDerivAt F F' s)
-    (hE : (F s : ℂ) ∉ spectrum ℂ (hamiltonian α (restoringHops C D x y (Real.exp s))))
-    (hG : planeRealGreen (hamiltonian α (restoringHops C D x y (Real.exp s))) (F s) = 0) :
-    let v := resolvent (hamiltonian α (restoringHops C D x y (Real.exp s))) (F s : ℂ) origin
-    HasDerivAt (fun t =>
-      gapLogPotential (hamiltonian α (restoringHops C D x y (Real.exp t)))
-        (hamiltonian_selfAdjoint α _) (F t) - Real.log C)
-      (2 * ((∑' p : Site, printedQuadrantWeight p * ‖v p‖^2) / (∑' p : Site, ‖v p‖^2))) s := by
-  intro v
-  rw [← quadrantHeight_ratio_eq_sums]
-  exact restoringGap_height_derivative hα C D x y hF hE hG
-
-#print axioms quadrantHeight_summable_abs
-#print axioms quadrantHeight_ratio_eq_sums
-#print axioms restoringGap_height_derivative_printed
 end ExtendedHarper

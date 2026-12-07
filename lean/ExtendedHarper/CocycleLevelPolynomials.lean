@@ -1,5 +1,5 @@
-import ExtendedHarper.AvalancheDetNormalization
 import Mathlib.Analysis.Matrix.PosDef
+import ExtendedHarper.AvalancheDetNormalization
 
 /-! For 2×2 matrices the level sets of the determinant-normalized norm
 are Gram-trace inequalities. Squaring yields polynomial inequalities,
@@ -145,5 +145,4 @@ theorem normalized_norm_level_iff {A : M₂} (hd : A.det ≠ 0)
     exact (sq_le_sq₀ (norm_nonneg _) (zero_le_one.trans hr)).symm.trans
       (gram_level_fun_strictMono.le_iff_le hn' hr').symm
 
-#print axioms normalized_norm_level_iff
 end ExtendedHarper

@@ -67,5 +67,4 @@ theorem avalancheNormalize_logMean (A : JacobiCocycle) (ω : AddCircle PhasePeri
       exact avalancheNormalize_logNorm _ hφ
     _ = _ := by rw [integral_sub he (hd.div_const 2),integral_div,hm]
 
-#print axioms avalancheNormalize_logMean
 end ExtendedHarper

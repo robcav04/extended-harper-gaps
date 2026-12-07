@@ -3,8 +3,9 @@ import Mathlib.Analysis.InnerProductSpace.Spectrum
 import Mathlib.Order.Interval.Finset.Fin
 import Mathlib.Tactic
 
-/-! The finite-dimensional min–max comparison used for the same square in
-§2.1. Intersect the upper and lower spectral subspaces at each index. -/
+/-! The finite-dimensional min–max comparison of eigenvalue counts used for the
+large-square limit (Appendix A.3). Intersect the upper and lower spectral subspaces at
+each index. -/
 
 noncomputable section
 
@@ -58,7 +59,6 @@ private theorem rayleigh_eq_sum {n : ℕ} (b : OrthonormalBasis (Fin n) ℂ X)
   rw [show (inner ℂ x (b j) * inner ℂ (b j) x).re =
       ‖inner ℂ x (b j) * inner ℂ (b j) x‖ from inner_mul_symm_re_eq_norm (𝕜 := ℂ) x (b j),
     norm_mul, norm_inner_symm x (b j), pow_two]
-
 
 omit [FiniteDimensional ℂ X] in
 private theorem rayleigh_ge_of_mem {n : ℕ} (b : OrthonormalBasis (Fin n) ℂ X)
@@ -142,7 +142,5 @@ theorem ordered_eigenvalue_abs_sub_le {n : ℕ} (hn : Module.finrank ℂ X = n)
   have h := eigenvalue_sub_le hn B A hB hA i
   rw [norm_sub_rev] at h
   linarith
-
-#print axioms ordered_eigenvalue_abs_sub_le
 
 end ExtendedHarper

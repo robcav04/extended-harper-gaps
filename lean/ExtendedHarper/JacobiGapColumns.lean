@@ -1,8 +1,8 @@
-import ExtendedHarper.JacobiRealRow
 import Mathlib.Analysis.Normed.Algebra.GelfandFormula
+import ExtendedHarper.JacobiRealRow
 
-/-! Green columns used for the unstable direction in Alkorn–Zhang §4.3,
-the resolvent input for the cited Jacobi gap-labeling theorem. -/
+/-! Green columns giving the unstable direction in Alkorn–Zhang §4.3, the resolvent
+ingredient of the cited one-frequency Jacobi gap-labelling theorem. -/
 
 noncomputable section
 open Set Filter Topology
@@ -58,11 +58,6 @@ theorem rowGapColumn_isReal {J : RowOperator} {E : ℝ} (hE : (E : ℂ) ∉ spec
   rw [Units.inv_mul,one_apply_eq_self,one_apply_eq_self] at h
   exact congrArg (fun w : Row => w n) h
 
-theorem eastwardModulusRow_star (α : ℝ) (t : Hoppings) (φ : AddCircle PhasePeriod) (v : Row) :
-    eastwardModulusRow α t φ (star v) = star (eastwardModulusRow α t φ v) := by
-  ext k
-  simp [eastwardModulusRow_apply]
-
 theorem rowGapColumn_conj_symm {J : RowOperator} (hJ : IsSelfAdjoint J)
     (E : ℝ) (j k : ℤ) : conj (rowGapColumn J E j k) = rowGapColumn J E k j := by
   let R := resolvent J (E : ℂ)
@@ -102,8 +97,6 @@ theorem rowGapBoundary_pair_nonzero {J : RowOperator} {E : ℝ}
   rw [← rowGapColumn_conj_symm hJ] at h₃
   have h₄ := (map_eq_zero_iff _ (starRingEnd ℂ).injective).mp h₃
   simp [hrow,h₁,h₂,h₄,rowSource] at he
-
-#print axioms rowGapBoundary_pair_nonzero
 
 private theorem row_tendsto_cofinite (v : Row) : Tendsto (fun j : ℤ => v j) cofinite (𝓝 0) := by
   have hs := ((lp.memℓp v).summable (by norm_num)).tendsto_cofinite_zero
@@ -172,8 +165,6 @@ theorem rowWronskian_zero_left_of_sources {J : RowOperator} {E : ℝ} (hE : (E :
     tendsto_const_nhds.congr (fun n => (he n).symm)
   exact tendsto_nhds_unique hc hw
 
-#print axioms rowWronskian_zero_left_of_sources
-
 private def truncateRowLeft (j : ℤ) (u : Row) : Row :=
   ⟨fun n => if n < j then u n else 0,(lp.memℓp u).mono' (fun n => by split_ifs <;> simp)⟩
 
@@ -231,5 +222,4 @@ theorem rowGapBoundary_collinear {J : RowOperator} {E : ℝ}
     rw [rowWronskian,sub_add_cancel] at h
     exact (mul_eq_zero.mp h).resolve_left (Complex.ofReal_ne_zero.mpr hc)
 
-#print axioms rowGapBoundary_collinear
 end ExtendedHarper

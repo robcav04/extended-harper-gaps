@@ -1,13 +1,13 @@
 import ExtendedHarper.JacobiWalks
 import ExtendedHarper.JacobiSiteMeasure
 
-/-! The squared-bond identity and eastward exchange in §2.2. -/
+/-! The bond-modulus identity (2.2) and the exchange of `a` and `c + d` in §2.2. -/
 
 noncomputable section
 
 namespace ExtendedHarper
 
-/-- The literal squared modulus on the midpoint of an eastward bond. -/
+/-- The squared modulus on the midpoint of an eastward bond. -/
 theorem squaredBond_formula (a c d θ : ℝ) :
     ‖(a : ℂ) + (c : ℂ) * Complex.exp (((-θ : ℝ) : ℂ) * Complex.I) +
       (d : ℂ) * Complex.exp ((θ : ℂ) * Complex.I)‖ ^ 2 =
@@ -63,11 +63,6 @@ theorem siteEnergyMeasure_eastward_exchange (α : ℝ) (t u : Hoppings)
   exact eastwardRowMeasure_eq_of_moments α t u φ
     (eastwardRow_moments_swap α t u h₁ h₂ h₃ h₄ φ)
 
-#print axioms siteEnergyMeasure_eastward_exchange
-
-#print axioms squaredBond_formula
-#print axioms eastwardRow_moments_swap
-
 /-- Equal diagonal sums and products preserve the site probability by
 the same paired closed-walk identity. In particular the two diagonals
 can be interchanged without changing the probability. -/
@@ -99,7 +94,5 @@ theorem siteEnergyMeasure_diagonal_invariants (α : ℝ) (t u : Hoppings)
     rw [← hx, hpos, hneg, squaredBond_formula, squaredBond_formula,
       ha, hs]
     linear_combination 4 * (Real.sin x)^2 * hp
-
-#print axioms siteEnergyMeasure_diagonal_invariants
 
 end ExtendedHarper

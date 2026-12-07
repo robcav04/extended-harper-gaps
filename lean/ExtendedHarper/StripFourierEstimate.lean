@@ -1,11 +1,10 @@
-import ExtendedHarper.StripGreenEstimate
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Topology.Order.ProjIcc
 import Mathlib.Analysis.Fourier.AddCircle
+import ExtendedHarper.StripGreenEstimate
 
-/-! The bounded strip estimate underlying the Fourier part of the
-large-deviation argument. The smooth input is expressed in terms of its
-two pure second derivatives. -/
+/-! The bounded strip estimate behind the Fourier part of the large-deviation argument.
+The smooth function enters through its two pure second derivatives. -/
 
 noncomputable section
 namespace ExtendedHarper
@@ -76,7 +75,6 @@ private theorem stripAverage_abs_le {T : ℝ} (hT : 0 < T) {f : ℝ × ℝ → �
   have he : (∫ _x in 0..T, M) = T*M := by simp [smul_eq_mul]
   exact (mul_le_mul_of_nonneg_left h (inv_nonneg.mpr hT.le)).trans_eq
     (by rw [he,← mul_assoc,inv_mul_cancel₀ hT.ne',one_mul])
-
 
 theorem stripAverage_continuousOn_Icc {T a b : ℝ} (hT : 0 < T) (hab : a ≤ b)
     {f : ℝ × ℝ → ℝ} (hf : ContinuousOn f (stripRectangle T (Icc a b))) :
@@ -277,8 +275,6 @@ theorem strip_mode_center_estimate {T k d M : ℝ} (hT : 0 < T)
   field_simp [hk.ne',hd.ne']
   <;> ring
 
-#print axioms strip_mode_center_estimate
-
 theorem strip_fourierCoeffOn_decay {d M : ℝ} (hd : 0 < d) {S : Set ℝ} (hS : IsOpen S)
     (hsub : Icc (-2*d) (2*d) ⊆ S) {f : ℝ × ℝ → ℝ}
     (hf : SmoothStrip (2*Real.pi) S f)
@@ -382,5 +378,4 @@ theorem strip_fourierCoeffOn_decay {d M : ℝ} (hd : 0 < d) {S : Set ℝ} (hS : 
   rw [hr,hi]
   exact (add_le_add hcb hsb).trans_eq (by ring)
 
-#print axioms strip_fourierCoeffOn_decay
 end ExtendedHarper

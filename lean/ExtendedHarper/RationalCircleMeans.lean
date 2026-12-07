@@ -1,6 +1,6 @@
+import Mathlib.MeasureTheory.Measure.Haar.Unique
 import ExtendedHarper.RationalPotentialUpper
 import ExtendedHarper.RationalJensen
-import Mathlib.MeasureTheory.Measure.Haar.Unique
 
 /-! Normalize the two circle means. The q-fold transverse phase map
 preserves normalized Haar, so both Jensen steps are on ordinary
@@ -154,8 +154,5 @@ theorem windingLaurent_nat_ae_ne_zero (q : ℕ) (hq : 0 < q) (a b c : ℂ) (ha :
   filter_upwards [hn] with φ hφ
   rw [fourier_nat_eq_one_nsmul]
   exact hφ
-
-#print axioms fourier_nat_integral_circleAverage
-#print axioms windingLaurent_nat_ae_ne_zero
 
 end ExtendedHarper

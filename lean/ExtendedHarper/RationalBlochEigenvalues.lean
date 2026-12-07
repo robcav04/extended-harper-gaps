@@ -1,6 +1,6 @@
+import Mathlib.Analysis.Matrix.Spectrum
 import ExtendedHarper.RationalBlochMoments
 import ExtendedHarper.FiniteMinMax
-import Mathlib.Analysis.Matrix.Spectrum
 
 /-! Empirical eigenvalue data of the Hermitian Bloch block, including
 continuity of the ordered values and the determinant product. -/
@@ -69,9 +69,5 @@ theorem trace_pow_eq_sum_eigenvalue_pow {q : ℕ} (A : Matrix (Fin q) (Fin q) �
   unfold F
   rw [conjStarAlgAut_apply,Matrix.trace_mul_comm,← Matrix.mul_assoc]
   simp [D,Matrix.diagonal_pow,Matrix.trace_diagonal]
-
-#print axioms continuous_blochEigenvalue
-#print axioms blochEigenvalue_det_product
-#print axioms trace_pow_eq_sum_eigenvalue_pow
 
 end ExtendedHarper

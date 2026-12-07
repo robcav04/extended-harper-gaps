@@ -1,6 +1,6 @@
 import ExtendedHarper.JacobiSturmCount
 
-/-! A finite block cut off at both ends has its actual finite spectrum in the
+/-! A finite block cut off at both ends has its finite spectrum in the
 spectrum of the full Jacobi row. -/
 
 noncomputable section
@@ -171,5 +171,4 @@ theorem jacobiFinite_cut_eigenvalue_ne_of_notMem_spectrum {J : RowOperator} {a b
   intro hi
   exact hE (hi ▸ jacobiFinite_cut_eigenvalue_mem_spectrum hrow hleft hright i)
 
-#print axioms jacobiFinite_cut_eigenvalue_ne_of_notMem_spectrum
 end ExtendedHarper

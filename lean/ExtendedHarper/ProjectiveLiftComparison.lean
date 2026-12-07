@@ -1,6 +1,6 @@
-import ExtendedHarper.CircleSuspensionGluing
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Analysis.SpecificLimits.Basic
+import ExtendedHarper.CircleSuspensionGluing
 
 /-! The bounded-error comparison (DFZ (3.10)): two normalized angle
 lifts of projective trajectories either coincide modulo one throughout
@@ -81,5 +81,4 @@ theorem projectiveLift_increments_close {g f : ℝ → ℝ}
     rw [abs_le]
     constructor <;> linarith
 
-#print axioms projectiveLift_increments_close
 end ExtendedHarper

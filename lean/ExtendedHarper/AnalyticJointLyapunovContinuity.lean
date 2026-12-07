@@ -70,5 +70,4 @@ theorem jm_theorem_2_19_fixedStrip {P : Type*} [TopologicalSpace P]
   exact jm_tendsto_at_zero_of_convex_nonzeroShift_limits hR
     (F := L) (f := L p) (hn.mono hconv) (hconv p ⟨z,hz,hnz⟩) hc
 
-#print axioms jm_theorem_2_19_fixedStrip
 end ExtendedHarper

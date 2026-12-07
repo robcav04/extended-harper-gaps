@@ -73,8 +73,6 @@ theorem rationalMagneticBlock_shift_transverse (p : ℤ) (q : ℕ) (hq : 0 < q) 
   simp only [Matrix.submatrix_apply,rationalMagneticBlock,rationalBlockPair,Matrix.add_apply,
     Matrix.smul_apply,he]
 
-#print axioms rationalMagneticBlock_shift_transverse
-
 def horizontalWrapStep (q : ℕ) : ℝ := 2*Real.pi/(q : ℝ)
 
 def blockRephase (q : ℕ) (j : Fin q) : ℂ :=
@@ -177,8 +175,5 @@ theorem rationalCharacteristic_shift_longitudinal (p : ℤ) (q : ℕ) (hq : 0 < 
       field_simp
     · simp [hij]
   rw [hM,phaseReindexedBlock_det]
-
-#print axioms rationalCharacteristic_shift_transverse
-#print axioms rationalCharacteristic_shift_longitudinal
 
 end ExtendedHarper

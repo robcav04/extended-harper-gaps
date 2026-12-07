@@ -1,8 +1,8 @@
+import Mathlib.MeasureTheory.Group.Integral
 import ExtendedHarper.JacobiFiniteEmpirical
 import ExtendedHarper.JacobiSuspensionPhase
 import ExtendedHarper.FiniteSquareLimit
 import ExtendedHarper.FiniteSpectralTrace
-import Mathlib.MeasureTheory.Group.Integral
 
 /-! Phase-averaged finite-row power moments. The bulk diagonal
 agrees exactly with the whole-line row; only the two end strips
@@ -159,7 +159,6 @@ theorem rowSum_power_error (α : ℝ) (t : Hoppings) (φ : AddCircle PhasePeriod
         (by positivity [le_trans (norm_nonneg _) hM])
     _ = _ := by ring
 
-
 private theorem rowPhaseIntegrable {f : AddCircle PhasePeriod → ℝ} (hf : Continuous f) :
     Integrable f μ₀ :=
   hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
@@ -227,8 +226,6 @@ theorem tendsto_rowAveragedEmpirical_pow (α : ℝ) (t : Hoppings) (k : ℕ) :
     exact hb N hN
   · simpa [div_eq_mul_inv] using
       ((tendsto_inv_atTop_zero.comp (tendsto_natCast_atTop_atTop (R := ℝ))).const_mul ((4*k : ℝ)*M^k))
-
-#print axioms tendsto_rowAveragedEmpirical_pow
 
 private theorem rowAveragedEmpirical_polynomial (α : ℝ) (t : Hoppings) (N : ℕ) (q : ℝ[X]) :
     rowAveragedEmpiricalTest α t N q.eval =
@@ -308,5 +305,4 @@ theorem tendsto_rowAveragedEmpirical (α : ℝ) (t : Hoppings) (f : ℝ → ℝ)
   change dist (rowAveragedEmpiricalTest α t N f) (∫ e, f e ∂μ) < ε
   linarith
 
-#print axioms tendsto_rowAveragedEmpirical
 end ExtendedHarper

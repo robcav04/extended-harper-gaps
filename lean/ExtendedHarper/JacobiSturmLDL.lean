@@ -1,6 +1,6 @@
-import ExtendedHarper.JacobiSturmRecurrence
 import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.LinearAlgebra.QuadraticForm.Signature
+import ExtendedHarper.JacobiSturmRecurrence
 
 /-! A generic nonzero-minor energy admits the usual finite Jacobi LDL
 elimination. Negative pivots are precisely the Sturm sign changes. -/
@@ -172,5 +172,4 @@ theorem jacobiFinite_LDL (a b : ℕ → ℝ) (E : ℝ)
     simp only [Matrix.diagonal_apply_ne _ he,ite_eq_right hne,zero_sub]
     split_ifs <;> simp
 
-#print axioms jacobiFinite_LDL
 end ExtendedHarper

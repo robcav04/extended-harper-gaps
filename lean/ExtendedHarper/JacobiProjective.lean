@@ -69,36 +69,4 @@ theorem rowRealBoundary_continuousAt {X : Type*} [TopologicalSpace X]
   · exact Complex.continuous_re.continuousAt.comp (rowGapColumn_continuousAt hc hE k j)
   · exact Complex.continuous_re.continuousAt.comp (rowGapColumn_continuousAt hc hE k (j-1))
 
-theorem unstableProjective_continuous {X : Type*} [TopologicalSpace X]
-    {J : X → RowOperator} {E : ℝ} (hc : Continuous J)
-    (hE : ∀ x, (E : ℂ) ∉ spectrum ℂ (J x)) (hJ : ∀ x, IsSelfAdjoint (J x))
-    {a b : X → ℤ → ℝ}
-    (hrow : ∀ x, ∀ f : Row, ∀ n,
-      J x f n = (a x (n-1) : ℂ)*f (n-1)+(b x n : ℂ)*f n+(a x n : ℂ)*f (n+1))
-    (M : ℝ) (hM : ∀ x n, |a x n| ≤ M) (j : ℤ) :
-    Continuous (fun x => realProjectiveValue (rowUnstableData (J x) E j)) := by
-  apply continuous_iff_continuousAt.mpr
-  intro x
-  let k := rowUnstableSource (J x) E j
-  let v := fun y => rowRealBoundary (J y) E k j
-  have hv : v x ≠ 0 := rowUnstableData_ne_zero (hE x) (hJ x) (hrow x) j
-  have hvc : ContinuousAt v x := by
-    rw [continuousAt_pi]
-    intro i
-    fin_cases i
-    · exact Complex.continuous_re.continuousAt.comp (rowGapColumn_continuousAt hc.continuousAt (hE x) k j)
-    · exact Complex.continuous_re.continuousAt.comp (rowGapColumn_continuousAt hc.continuousAt (hE x) k (j-1))
-  have hne : ∀ᶠ y in 𝓝 x, v y ≠ 0 :=
-    hvc.eventually_ne hv
-  have hsame : (fun y => realProjectiveValue (rowUnstableData (J y) E j)) =ᶠ[𝓝 x]
-      fun y => realProjectiveValue (v y) := by
-    filter_upwards [hne] with y hy
-    have hu := rowUnstableData_ne_zero (hE y) (hJ y) (hrow y) j
-    have hd := realBoundary_det_eq_zero (hE y) (hrow y) M (hM y)
-      (rowUnstableSource_ge (J y) E j) (rowUnstableSource_ge (J x) E j)
-    obtain ⟨c,hc,he⟩ := eq_nonzero_smul_of_det_zero hu hy hd
-    rw [he,realProjectiveValue_smul _ hc]
-  exact ((realProjectiveValue_continuousAt hv).comp hvc).congr_of_eventuallyEq hsame
-
-#print axioms unstableProjective_continuous
 end ExtendedHarper

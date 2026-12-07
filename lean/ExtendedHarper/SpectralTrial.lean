@@ -1,7 +1,7 @@
 import ExtendedHarper.JacobiPhase
 
-/-! Spectral trials and uniform resolvent bounds used in the manuscript's
-direct-integral argument. -/
+/-! Spectral trials and uniform resolvent bounds for the direct-integral argument of
+§2.2. -/
 
 noncomputable section
 
@@ -85,9 +85,5 @@ theorem exists_finite_small_residual (A : RowOperator) (hA : IsSelfAdjoint A)
   · rw [norm_smul, hc, inv_mul_cancel₀ (ne_of_gt hpos)]
   · rw [map_smul, norm_smul, hc, ← div_eq_inv_mul, div_lt_iff₀ hpos]
     exact hres
-
-#print axioms isUnit_of_selfAdjoint_lowerBound
-#print axioms exists_small_residual
-#print axioms exists_finite_small_residual
 
 end ExtendedHarper

@@ -1,6 +1,6 @@
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 import ExtendedHarper.IntervalSpectralProjection
 import ExtendedHarper.MagneticTrace
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 
 /-! Opposite-field translations commute with the magnetic Hamiltonian and
 move the source at the origin to every lattice site. This is the geometric
@@ -11,8 +11,6 @@ noncomputable section
 namespace ExtendedHarper
 
 def siteVector (p : Site) : Plane := lp.single 2 p 1
-
-theorem origin_eq_siteVector : origin = siteVector 0 := rfl
 
 theorem magneticHop_opposite_commute (α : ℝ) (v u : Site) :
     Commute (magneticHop α v) (magneticHop (-α) u) := by
@@ -65,27 +63,6 @@ theorem operator_eq_zero_of_selfAdjoint_siteVectors (A : PlaneOperator)
       ContinuousLinearMap.isSelfAdjoint_iff'.mp hA, h p, inner_zero_left]
   simpa [siteVector, lp.inner_single_left] using hinner
 
-/-- A self-adjoint function of the Hamiltonian that kills the source is zero. -/
-theorem cfc_eq_zero_of_origin (α : ℝ) (t : Hoppings) (f : ℝ → ℝ)
-    (h : cfc f (hamiltonian α t) origin = 0) :
-    cfc f (hamiltonian α t) = 0 := by
-  let H := hamiltonian α t
-  let A := cfc f H
-  have hA : IsSelfAdjoint A := by
-    exact cfc_predicate f H
-  apply operator_eq_zero_of_selfAdjoint_siteVectors A hA
-  intro p
-  have hc : Commute A (magneticHop (-α) (-p)) :=
-    (hamiltonian_selfAdjoint α t).commute_cfc (hamiltonian_opposite_commute α t (-p)) f
-  rw [← opposite_hop_origin α p]
-  change (A * magneticHop (-α) (-p)) origin = 0
-  rw [hc.eq]
-  change magneticHop (-α) (-p) (A origin) = 0
-  rw [show A origin = 0 from h, map_zero]
-
-#print axioms cfc_eq_zero_of_origin
-
-
 set_option backward.isDefEq.respectTransparency false in
 theorem realSpectrum_eq_real_algebraSpectrum (H : PlaneOperator) (hH : IsSelfAdjoint H) :
     realSpectrum H = spectrum ℝ H := by
@@ -100,45 +77,6 @@ theorem realSpectrum_eq_real_algebraSpectrum (H : PlaneOperator) (hH : IsSelfAdj
     exact he
   · intro hE
     exact ⟨E, hE, rfl⟩
-
-/-- A continuous test that is nonzero at a spectral energy cannot have zero
-squared mean at the source. This supplementary argument is stated in a
-form that also applies to any compactly supported spectral cutoff. -/
-theorem squared_test_integral_ne_zero (α : ℝ) (t : Hoppings) (f : ℝ → ℝ)
-    (hf : Continuous f) (E : ℝ) (he : E ∈ realSpectrum (hamiltonian α t))
-    (hfE : f E ≠ 0) :
-    (∫ x, f x * f x ∂ siteEnergyMeasure (hamiltonian α t)
-      (hamiltonian_selfAdjoint α t)) ≠ 0 := by
-  let H := hamiltonian α t
-  let A := cfc f H
-  have hH : IsSelfAdjoint H := hamiltonian_selfAdjoint α t
-  have hA : IsSelfAdjoint A := cfc_predicate f H
-  intro h
-  change (∫ x, f x * f x ∂ siteEnergyMeasure H hH) = 0 at h
-  have hm := integral_siteEnergyMeasure_continuous H hH (fun x => f x * f x) (hf.mul hf)
-  rw [cfc_mul f f H hf.continuousOn hf.continuousOn] at hm
-  rw [hm] at h
-  change siteMeanReal (A*A) = 0 at h
-  have hi : inner ℂ origin (A (A origin)) = inner ℂ (A origin) (A origin) := by
-    have hadj := ContinuousLinearMap.isSelfAdjoint_iff'.mp hA
-    calc
-      _ = inner ℂ origin (ContinuousLinearMap.adjoint A (A origin)) := by rw [hadj]
-      _ = _ := ContinuousLinearMap.adjoint_inner_right A origin (A origin)
-  have hh : (inner ℂ (A origin) (A origin)).re = 0 := by
-    change (inner ℂ origin (A (A origin))).re = 0 at h
-    rwa [hi] at h
-  have hv : A origin = 0 := by
-    rw [inner_self_eq_norm_sq_to_K] at hh
-    norm_num [pow_two, Complex.mul_re] at hh
-    exact norm_eq_zero.mp (sq_eq_zero_iff.mp (by simpa [pow_two] using hh))
-  have hzero := cfc_eq_zero_of_origin α t f hv
-  change cfc f H = 0 at hzero
-  rw [cfc_apply f H hH hf.continuousOn] at hzero
-  have hz := cfcHom_injective hH (hzero.trans (map_zero (cfcHom hH)).symm)
-  have hEr : E ∈ spectrum ℝ H := by
-    rw [← realSpectrum_eq_real_algebraSpectrum H hH]
-    exact he
-  exact hfE (congrArg (fun g : C(spectrum ℝ H, ℝ) => g ⟨E, hEr⟩) hz)
 
 /-- The opposite-field translation preserves the expectation of a
 commuting operator, hence transports its diagonal from the origin. -/
@@ -179,7 +117,5 @@ theorem siteEnergyMeasure_Ioo_pos (α : ℝ) (t : Hoppings) (E a b : ℝ)
     rw [← realSpectrum_eq_real_algebraSpectrum H hH]
     exact he
   exact intervalSpectralProjection_ne_zero H hH hEr ⟨ha,hb⟩ hB
-
-#print axioms siteEnergyMeasure_Ioo_pos
 
 end ExtendedHarper

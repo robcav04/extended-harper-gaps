@@ -321,8 +321,6 @@ theorem analytic_nonsingular_large_deviation {d B : ℝ} (hd : 0 < d) (hB : 1 �
   simp_rw [heq,integral_pointGrowth] at hm
   simpa only [badGrowth,ω,show -c * (κ/2) * (q : ℝ) = -(c/2) * κ * (q : ℝ) by ring] using hm
 
-#print axioms analytic_nonsingular_large_deviation
-
 private theorem analytic_norm_avalancheNormalize_le {A : TransferMatrix} {B : ℝ}
     (hB : 1 ≤ B) (hA : ‖A‖ ≤ B) (hdet : B⁻¹ ≤ ‖A.det‖) :
     ‖avalancheNormalize A‖ ≤ B^2 := by
@@ -340,7 +338,6 @@ private theorem analytic_norm_avalancheNormalize_le {A : TransferMatrix} {B : �
   unfold avalancheNormalize
   rw [norm_smul,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (inv_nonneg.mpr (Real.sqrt_nonneg _)),pow_two]
   exact mul_le_mul h₃ hA (norm_nonneg _) hBp.le
-
 
 /-- Interface giving the three uniform constants needed by the subsequent
 avalanche argument for a strip class. -/
@@ -376,5 +373,4 @@ theorem analytic_nonsingular_large_deviation_uniform {d B : ℝ} (hd : 0 < d) (h
   intro κ hκ hk q N hq hn a ha hap
   exact hdev F hF hp hb A hA hr x hκ hk hq hn ha hap
 
-#print axioms analytic_nonsingular_large_deviation_uniform
 end ExtendedHarper

@@ -1,8 +1,8 @@
 import ExtendedHarper.RationalBlochMeasure
 
-/-! The complex-energy log identity in §4.1. At a nonreal energy
-multiplying eigenvalue distances and taking logs is legitimate in
-every finite fibre, with no discarded exceptional phases. -/
+/-! The logarithmic identity at complex energy for the rational fibres: at a nonreal
+energy the product of eigenvalue distances in every finite fibre can be logged, with no
+exceptional phases discarded. -/
 
 noncomputable section
 namespace ExtendedHarper
@@ -57,7 +57,5 @@ theorem rationalPlane_logPotential_offReal (p : ℤ) (q : ℕ) (hq : 0 < q) (t :
     mul_inv_cancel₀ (by exact_mod_cast hq.ne' : (q : ℝ) ≠ 0),one_mul]
   simp_rw [hF]
   rw [integral_finsetSum _ (fun j _ => hfi j)]
-
-#print axioms rationalPlane_logPotential_offReal
 
 end ExtendedHarper

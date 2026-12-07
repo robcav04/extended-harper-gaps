@@ -185,5 +185,4 @@ theorem analytic_nonsingular_continuousAt {P : Type*} [TopologicalSpace P]
   rw [show (fun q => cocycleLyapunov (A q) (ω q)) = (fun q => L q + cocycleDetLogMean (A q)/2) from funext he]
   exact hLce.add (hc'.div_const 2)
 
-#print axioms analytic_nonsingular_continuousAt
 end ExtendedHarper

@@ -1,14 +1,16 @@
+import Mathlib.MeasureTheory.Measure.Portmanteau
+import Mathlib.Probability.CDF
+import Mathlib.Topology.Algebra.Module.Cardinality
 import ExtendedHarper.FiniteSquareMoments
 import ExtendedHarper.FermiProjection
 import ExtendedHarper.GapEdges
 import ExtendedHarper.PolynomialApprox
-import Mathlib.MeasureTheory.Measure.Portmanteau
-import Mathlib.Probability.CDF
-import Mathlib.Topology.Algebra.Module.Cardinality
 
-/-! The finite-volume limit in manuscript §2.1. Pass from power moments
-to continuous tests by polynomial approximation on a common interval,
-then take the closed counts at continuity thresholds. -/
+/-! The large-square limit of Appendix A.3: the normalised eigenvalue counting measures
+of finite squares converge weakly to the site spectral probability. Pass from power
+moments to continuous tests by polynomial approximation on a common interval, then to
+the closed counts at continuity points. The power moments come from the closed-walk
+comparison in `FiniteSquare`: only a walk leaving the square loses its contribution. -/
 
 noncomputable section
 
@@ -179,144 +181,6 @@ theorem tendsto_squareProbability_integral (α : ℝ) (t : Hoppings)
   change dist (∫ e, f e ∂(squareProbability L hs : Measure ℝ)) (∫ e, f e ∂μ) < ε
   linarith
 
-#print axioms tendsto_squareProbability_integral
-
-
-private theorem squareProbability_cdf (L : ℕ) {H : PlaneOperator} (hs : IsSelfAdjoint H)
-    (E : ℝ) : (squareProbability L hs : Measure ℝ).real (Iic E) = finiteSquareCount (L+1) hs E := by
-  classical
-  let N := (L+1)^2
-  unfold finiteSquareCount
-  change ((((N : ℝ≥0∞)⁻¹ • ∑ i : Fin N, Measure.dirac (squareEigenvalue (L+1) hs i))
-      (Iic E)).toReal) = _
-  rw [Measure.smul_apply, Measure.finsetSum_apply _ _ (Iic E), smul_eq_mul]
-  simp_rw [Measure.dirac_apply' _ measurableSet_Iic, Set.indicator_apply, Set.mem_Iic, Pi.one_apply]
-  rw [← Finset.sum_filter]
-  simp only [Finset.sum_const, nsmul_eq_mul, mul_one, ENNReal.toReal_mul, ENNReal.toReal_inv,
-    ENNReal.toReal_natCast, div_eq_mul_inv]
-  have hN : (N : ℝ) = ((L : ℝ) + 1)^2 := by simp [N]
-  rw [hN, mul_comm]
-  simp
-  exact Or.inl rfl
-
-theorem tendsto_finiteSquareCount_of_no_atom (α : ℝ) (t : Hoppings) (E : ℝ)
-    (hE : siteEnergyMeasure (hamiltonian α t) (hamiltonian_selfAdjoint α t) {E} = 0) :
-    Tendsto (fun L : ℕ => finiteSquareCount (L+1) (hamiltonian_selfAdjoint α t) E)
-      atTop (𝓝 (integratedCount (hamiltonian α t) E)) := by
-  let H := hamiltonian α t
-  let hs := hamiltonian_selfAdjoint α t
-  let μ : ProbabilityMeasure ℝ := ⟨siteEnergyMeasure H hs, inferInstance⟩
-  have hm : Tendsto (fun L : ℕ => squareProbability L hs) atTop (𝓝 μ) :=
-    ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.mpr fun f =>
-      tendsto_squareProbability_integral α t f f.continuous
-  have hb : (μ : Measure ℝ) (frontier (Iic E)) = 0 := by
-    rw [frontier_Iic]
-    exact hE
-  have ht := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto' hm hb
-  have hz := (ENNReal.continuousAt_toReal (measure_ne_top (μ : Measure ℝ) (Iic E))).tendsto.comp ht
-  change Tendsto (fun L : ℕ => (squareProbability L hs : Measure ℝ).real (Iic E))
-    atTop (𝓝 ((siteEnergyMeasure H hs).real (Iic E))) at hz
-  simp_rw [squareProbability_cdf] at hz
-  change Tendsto (fun L : ℕ => finiteSquareCount (L+1) hs E) atTop (𝓝 (integratedCount H E))
-  rw [integratedCount_eq_siteCDF H hs]
-  exact hz
-
-private theorem countable_atoms (μ : Measure ℝ) [IsProbabilityMeasure μ] :
-    {x : ℝ | 0 < μ {x}}.Countable :=
-  Measure.countable_meas_pos_of_disjoint_iUnion
-    (fun x => measurableSet_singleton x) (fun _ _ h => disjoint_singleton.mpr h)
-
-private theorem integratedCount_right_continuous (H : PlaneOperator) (hs : IsSelfAdjoint H) (E : ℝ) :
-    ContinuousWithinAt (integratedCount H) (Ici E) E := by
-  have h : integratedCount H = ProbabilityTheory.cdf (siteEnergyMeasure H hs) := by
-    funext x
-    rw [integratedCount_eq_siteCDF H hs, ProbabilityTheory.cdf_eq_real]
-  rw [h]
-  exact (ProbabilityTheory.cdf (siteEnergyMeasure H hs)).right_continuous E
-
-/-- Pass the shifted finite counts to the plane at atom-free thresholds
-and then approach arbitrary thresholds from above, avoiding both shifted
-sets of atoms. No continuity at the final threshold is assumed. -/
-theorem integratedCount_le_norm_shift (α : ℝ) (t u : Hoppings) (E : ℝ) :
-    integratedCount (hamiltonian α t) E ≤
-      integratedCount (hamiltonian α u) (E + ‖hamiltonian α t - hamiltonian α u‖) := by
-  let H := hamiltonian α t
-  let K := hamiltonian α u
-  let hs := hamiltonian_selfAdjoint α t
-  let hk := hamiltonian_selfAdjoint α u
-  let δ := ‖H-K‖
-  let A := {x : ℝ | 0 < siteEnergyMeasure H hs {x}}
-  let B := {x : ℝ | 0 < siteEnergyMeasure K hk {x}}
-  let C := A ∪ (fun x : ℝ => x - δ) '' B
-  have hc : C.Countable :=
-    (countable_atoms (siteEnergyMeasure H hs)).union
-      ((countable_atoms (siteEnergyMeasure K hk)).image _)
-  have hd : Dense Cᶜ := hc.dense_compl ℝ
-  have hschoose (n : ℕ) : ∃ x ∈ Ioo E (E + 1 / ((n : ℝ)+1)), x ∈ Cᶜ := by
-    exact hd.inter_open_nonempty _ isOpen_Ioo (nonempty_Ioo.mpr (by
-      have h : 0 < 1 / ((n : ℝ)+1) := by positivity
-      linarith))
-  choose x hx hxc using hschoose
-  have hxlim : Tendsto x atTop (𝓝 E) := by
-    have ht : Tendsto (fun n : ℕ => E + 1 / ((n : ℝ)+1)) atTop (𝓝 E) := by
-      simpa using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_add E
-    exact tendsto_const_nhds.squeeze ht (fun n => (hx n).1.le) (fun n => (hx n).2.le)
-  have hxR : Tendsto x atTop (𝓝[Ici E] E) := tendsto_nhdsWithin_iff.mpr
-    ⟨hxlim, Eventually.of_forall fun n => (hx n).1.le⟩
-  have hxδR : Tendsto (fun n => x n + δ) atTop (𝓝[Ici (E+δ)] (E+δ)) :=
-    tendsto_nhdsWithin_iff.mpr ⟨hxlim.add_const _, Eventually.of_forall fun n => by
-      change E + δ ≤ x n + δ
-      linarith [(hx n).1]⟩
-  refine le_of_tendsto_of_tendsto'
-    ((integratedCount_right_continuous H hs E).tendsto.comp hxR)
-    ((integratedCount_right_continuous K hk (E+δ)).tendsto.comp hxδR) ?_
-  intro n
-  have hnx : siteEnergyMeasure H hs {x n} = 0 := by
-    apply le_antisymm _ bot_le
-    exact not_lt.mp (fun h => hxc n (Or.inl h))
-  have hny : siteEnergyMeasure K hk {x n + δ} = 0 := by
-    apply le_antisymm _ bot_le
-    exact not_lt.mp (fun h => hxc n (Or.inr ⟨x n + δ, h, add_sub_cancel_right _ _⟩))
-  exact le_of_tendsto_of_tendsto' (tendsto_finiteSquareCount_of_no_atom α t _ hnx)
-    (tendsto_finiteSquareCount_of_no_atom α u _ hny)
-    (fun L => finiteSquareCount_le_shift (L+1) hs hk (x n))
-
-/-- Conclusion i. of §2.1: both nominal quantile edges are Lipschitz in
-operator norm even when they meet. -/
-theorem edges_norm_comparison (α : ℝ) (t u : Hoppings) {N : ℝ} (h₀ : 0 < N) (h₁ : N < 1) :
-    let H := hamiltonian α t
-    let K := hamiltonian α u
-    |leftEdge H N - leftEdge K N| ≤ ‖H-K‖ ∧
-    |rightEdge H N - rightEdge K N| ≤ ‖H-K‖ := by
-  dsimp only
-  exact edges_shift_bound_of_count_comparison (hamiltonian_selfAdjoint α t)
-    (hamiltonian_selfAdjoint α u) h₀ h₁ (integratedCount_le_norm_shift α t u)
-    (fun E => by simpa only [norm_sub_rev (hamiltonian α u) (hamiltonian α t)] using
-      integratedCount_le_norm_shift α u t E)
-
-#print axioms edges_norm_comparison
-
-
-/-- Each edge moves continuously along any norm-continuous path of the
-manuscript's hopping Hamiltonians at fixed field. -/
-theorem edges_continuous_along_path {X : Type*} [TopologicalSpace X]
-    (α : ℝ) (t : X → Hoppings) (ht : Continuous (fun x => hamiltonian α (t x)))
-    {N : ℝ} (h₀ : 0 < N) (h₁ : N < 1) :
-    Continuous (fun x => leftEdge (hamiltonian α (t x)) N) ∧
-      Continuous (fun x => rightEdge (hamiltonian α (t x)) N) := by
-  constructor <;> apply continuous_iff_continuousAt.mpr <;> intro x
-  · apply tendsto_iff_dist_tendsto_zero.mpr
-    refine squeeze_zero (fun _ => dist_nonneg) (fun y => ?_)
-      (tendsto_iff_dist_tendsto_zero.mp ht.continuousAt)
-    rw [Real.dist_eq, dist_eq_norm]
-    exact (edges_norm_comparison α (t y) (t x) h₀ h₁).1
-  · apply tendsto_iff_dist_tendsto_zero.mpr
-    refine squeeze_zero (fun _ => dist_nonneg) (fun y => ?_)
-      (tendsto_iff_dist_tendsto_zero.mp ht.continuousAt)
-    rw [Real.dist_eq, dist_eq_norm]
-    exact (edges_norm_comparison α (t y) (t x) h₀ h₁).2
-
-
 /-- Continuous individual hopping strengths give a norm-continuous
 Hamiltonian at fixed field. -/
 theorem hamiltonian_continuous_of_hoppings {X : Type*} [TopologicalSpace X]
@@ -328,7 +192,5 @@ theorem hamiltonian_continuous_of_hoppings {X : Type*} [TopologicalSpace X]
       Continuous (fun x => pairedHop α (f x) v) :=
     (Complex.continuous_ofReal.comp hf).smul continuous_const
   exact (((hpair _ ha _).add (hpair _ hb _)).add (hpair _ hc _)).add (hpair _ hd _)
-
-#print axioms edges_continuous_along_path
 
 end ExtendedHarper

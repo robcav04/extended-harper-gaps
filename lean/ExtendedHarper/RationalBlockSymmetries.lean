@@ -84,6 +84,4 @@ theorem rationalMagneticBlock_isHermitian (p : ℤ) (q : ℕ) (hq : 0 < q) (θ �
     (rationalBlockPair_isHermitian p q hq θ φ _ _)).add
     (rationalBlockPair_isHermitian p q hq θ φ _ _)
 
-#print axioms rationalMagneticBlock_isHermitian
-
 end ExtendedHarper

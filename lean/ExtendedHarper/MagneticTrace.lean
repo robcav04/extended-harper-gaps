@@ -1,6 +1,6 @@
-import ExtendedHarper.Operator
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Topology.Algebra.StarSubalgebra
+import ExtendedHarper.MagneticWalkGeometry
 
 /-! The vector state at the origin is a trace on the magnetic algebra.
 Prove it on Weyl monomials, extend bilinearly and then by norm closure. -/
@@ -40,20 +40,10 @@ theorem originTrace_hop (α : ℝ) (v : Site) :
 theorem originTrace_hop_mul_cyclic (α : ℝ) (v u : Site) :
     originTrace (magneticHop α v * magneticHop α u) =
       originTrace (magneticHop α u * magneticHop α v) := by
-  simp only [magneticHop_mul, map_smul, originTrace_hop, smul_eq_mul]
-  rw [add_comm u v]
-  by_cases h : v+u = 0
-  · have hu : u = -v := by
-      exact eq_neg_of_add_eq_zero_left (by simpa [add_comm] using h)
-    subst u
-    have hd1 : determinant v (-v) = 0 := by
-      simp only [determinant, Prod.fst_neg, Prod.snd_neg]
-      ring
-    have hd2 : determinant (-v) v = 0 := by
-      simp only [determinant, Prod.fst_neg, Prod.snd_neg]
-      ring
-    simp [straightPhase, hd1, hd2]
-  · simp [h]
+  change (magneticHop α v * magneticHop α u) origin (0,0) =
+    (magneticHop α u * magneticHop α v) origin (0,0)
+  simpa only [List.singleton_append, List.map_cons, List.map_nil, List.prod_cons,
+    List.prod_nil, mul_one] using magneticWalk_origin_cyclic α [v] [u]
 
 def hopSpan (α : ℝ) : Submodule ℂ PlaneOperator :=
   Submodule.span ℂ (Set.range (magneticHop α))
@@ -164,7 +154,5 @@ theorem hamiltonian_mem_magneticPolynomials (α : ℝ) (t : Hoppings) :
 theorem hamiltonian_mem_magneticAlgebra (α : ℝ) (t : Hoppings) :
     hamiltonian α t ∈ magneticAlgebra α :=
   subset_closure (hamiltonian_mem_magneticPolynomials α t)
-
-#print axioms originTrace_cyclic
 
 end ExtendedHarper

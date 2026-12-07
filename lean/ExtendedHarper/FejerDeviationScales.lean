@@ -157,8 +157,6 @@ theorem quantitative_fejer_scales {C L : ℝ} (hC : 0 ≤ C) (hL : 0 ≤ L) :
       _ = _ := by unfold X; rw [← Real.exp_sub]; congr 1; ring
   exact ⟨R,K,Nat.cast_pos.mp hRp,Nat.cast_pos.mp hKp,by linarith only [hE,hlow,hκ],htail⟩
 
-#print axioms quantitative_fejer_scales
-
 local notation "μ₀" => (@AddCircle.haarAddCircle PhasePeriod phasePeriod_pos)
 
 theorem finite_scale_fejer_deviation {C L : ℝ} (hC : 0 ≤ C) (hL : 0 ≤ L) :
@@ -204,5 +202,4 @@ theorem finite_scale_fejer_deviation {C L : ℝ} (hC : 0 ≤ C) (hL : 0 ≤ L) :
     simpa only [show κ/2/2 = κ/4 by ring] using hm :
     (μ₀).real {x | 2*E+B+κ/4 ≤ ‖f x-fourierCoeff f 0‖} ≤ _).trans htail)
 
-#print axioms finite_scale_fejer_deviation
 end ExtendedHarper

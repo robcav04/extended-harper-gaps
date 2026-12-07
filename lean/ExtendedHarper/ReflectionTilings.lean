@@ -1,7 +1,12 @@
-import ExtendedHarper.ReflectionDeterminant
+import Mathlib.LinearAlgebra.Matrix.Block
+import Mathlib.LinearAlgebra.Vandermonde
+import Mathlib.Algebra.Polynomial.Roots
+import ExtendedHarper.IrrationalReflection
 
-/-! Manuscript §3.2, lines 251–265: classify the contributing Leibniz
-permutations of the signed tridiagonal determinant by their first tile. -/
+/-! The determinant of a tridiagonal matrix as a sum over tilings by single and adjacent
+double tiles: classify the contributing Leibniz permutations by their first tile. Used
+for the finite Dirichlet determinants of the scalar Thouless formula (Theorem 4.1, Step
+1). -/
 
 noncomputable section
 
@@ -38,10 +43,10 @@ private theorem tilingMatrix_tail (d u l : ℕ → K) (r n : ℕ) :
   simp [tilingMatrix, Matrix.submatrix_apply, Fin.val_succ, Nat.add_assoc,
     Nat.add_comm 1 i.val, Nat.add_comm 1 j.val]
 
-/-- Classify the admissible Leibniz terms at the first site. A contributing
-permutation fixes zero, or swaps zero and one; in the latter case assigning
-zero to any later column makes the term vanish. The remaining permutation
-is on the tail, so iteration gives only singleton and adjacent double tiles. -/
+/-- Classify the admissible Leibniz terms at the first site. A contributing permutation
+fixes zero, or swaps zero and one; in the latter case assigning zero to any later column
+makes the term vanish. The rest of the permutation acts on the tail, so iteration gives
+only single and adjacent double tiles. -/
 private theorem tilingMatrix_expand_leibniz (d u l : ℕ → K) (r n : ℕ) :
     (tilingMatrix d u l r (n+2)).det =
       d r * (tilingMatrix d u l (r+1) (n+1)).det -
@@ -152,168 +157,5 @@ theorem tilingMatrix_det (d u l : ℕ → K) (r n : ℕ) :
   | more n ih₀ ih₁ =>
       rw [tilingMatrix_expand_leibniz, tilingWeight, ih₀, ih₁]
       ring
-
-#print axioms tilingMatrix_det
-
-
-/-- Identify the clamped-index form of B with its three literal diagonals.
-The endpoint coefficients vanish before any exterior index is used. -/
-theorem intervalMatrix_eq_tilingMatrix {L : Type*} [Field L] {h : ℕ}
-    (Z : ℕ → L) (a b u v y : L)
-    (hL : Z 0 = a) (hR : ∀ j < h, ¬ j+1 < h → Z j = b) :
-    intervalMatrix (fun i : Fin h => Z i.val) a b u v y =
-      tilingMatrix (fun j => y+(u+v)*Z j) (fun j => v*(b-Z j))
-        (fun j => u*(a-Z (j+1))) 0 h := by
-  ext i j
-  have hprev (hi : i.val ≠ 0) : (j = intervalPrev i) ↔ i.val = j.val+1 := by
-    rw [← Fin.val_inj]
-    dsimp [intervalPrev]
-    omega
-  have hnext (hi : i.val+1 < h) : (j = intervalNext i) ↔ j.val = i.val+1 := by
-    rw [← Fin.val_inj]
-    simp [intervalNext, hi]
-  have hleft : (if j = intervalPrev i then u*(a-Z i.val) else 0) =
-      (if i.val = j.val+1 then u*(a-Z (j.val+1)) else 0) := by
-    by_cases hi : i.val = 0
-    · simp [hi, hL]
-    · by_cases hj : i.val = j.val+1
-      · have hp := (hprev hi).2 hj
-        simp only [ite_eq_left hp, ite_eq_left hj]
-        rw [hj]
-      · have hp : j ≠ intervalPrev i := fun h => hj ((hprev hi).1 h)
-        simp only [ite_eq_right hp, ite_eq_right hj]
-  have hright : (if j = intervalNext i then v*(b-Z i.val) else 0) =
-      (if j.val = i.val+1 then v*(b-Z i.val) else 0) := by
-    by_cases hi : i.val+1 < h
-    · by_cases hj : j.val = i.val+1
-      · simp only [ite_eq_left ((hnext hi).2 hj), ite_eq_left hj]
-      · have hp : j ≠ intervalNext i := fun h => hj ((hnext hi).1 h)
-        simp only [ite_eq_right hp, ite_eq_right hj]
-    · have hn : j.val ≠ i.val+1 := by omega
-      simp [hR i.val i.isLt hi, hn]
-  simp only [intervalMatrix, Matrix.of_apply, hleft, hright, tilingMatrix, zero_add]
-  by_cases hd : i.val = j.val
-  · have hij : j = i := (Fin.ext hd).symm
-    have hu : j.val ≠ i.val+1 := by omega
-    have hl : i.val ≠ j.val+1 := by omega
-    simp only [ite_eq_left hd, ite_eq_left hij, ite_eq_right hu, ite_eq_right hl, add_zero]
-  · have hij : j ≠ i := fun hh => hd (congrArg Fin.val hh.symm)
-    simp only [ite_eq_right hd, ite_eq_right hij, zero_add]
-    by_cases hu : j.val = i.val+1
-    · have hl : i.val ≠ j.val+1 := by omega
-      simp only [ite_eq_left hu, ite_eq_right hl, zero_add]
-    · by_cases hl : i.val = j.val+1
-      · simp only [ite_eq_right hu, ite_eq_left hl, add_zero]
-      · simp only [ite_eq_right hu, ite_eq_right hl, add_zero]
-
-/-- Lines 251–272 together: dividing the weighted tiling sum by the nonzero
-detunings gives the signed forward reflection. This lemma checks its numerator. -/
-theorem manuscript_signed_tiling_product {L : Type*} [Field L] {h : ℕ} (a q u v y : L)
-    (ha : a ≠ 0) (hq : q ≠ 0) (hroot : ∀ n : ℕ, 0 < n → q^n ≠ 1)
-    (hres : a^2*q^(h-1) = 1) :
-    let Z := fun j : ℕ => a*q^j
-    tilingWeight (fun j => y+(u+v)*Z j)
-      (fun j => -u*v*(a-Z (j+1))*(a⁻¹-Z j)) 0 h =
-      ∏ j : Fin h, (y+u*Z j.val+v/(Z j.val)) := by
-  dsimp only
-  let Z := fun j : ℕ => a*q^j
-  have hL : Z 0 = a := by simp [Z]
-  have hR (j : ℕ) (hj : j < h) (hj' : ¬ j+1 < h) : Z j = a⁻¹ := by
-    have he : j = h-1 := by omega
-    dsimp [Z]
-    rw [he, ← one_div]
-    apply (eq_div_iff ha).2
-    calc
-      a*q^(h-1)*a = a^2*q^(h-1) := by ring
-      _ = 1 := hres
-  have hm := intervalMatrix_eq_tilingMatrix Z a a⁻¹ u v y hL hR
-  have hd := congrArg Matrix.det hm
-  rw [tilingMatrix_det] at hd
-  rw [intervalMatrix_geometric_det a q u v y ha hq hroot hres] at hd
-  have hs : (fun j : ℕ => -(v*(a⁻¹-Z j)*(u*(a-Z (j+1))))) =
-      (fun j : ℕ => -u*v*(a-Z (j+1))*(a⁻¹-Z j)) := by
-    funext j
-    ring
-  rw [hs] at hd
-  exact hd.symm
-
-#print axioms manuscript_signed_tiling_product
-
-
-/-- The actual double hop times its unused detuning, with the sign of the
-neighbor transposition, as in manuscript lines 251–258. -/
-theorem doubleHop_detuning_eq_tile (q k η c d u v : ℂ) (j : ℕ)
-    (hq : q ≠ 0) (hk : k ≠ 0) (hη : η ≠ 0) (hc : c ≠ 0)
-    (hqη : q = η^2) (huv : u*v = c*d) :
-    let a := η*k
-    let Z := fun i : ℕ => a*q^i
-    d*(k*q^(j+1))*(freeEnergy q k c 0-freeEnergy q k c (j+1)) =
-      -u*v*(a-Z (j+1))*(a⁻¹-Z j) := by
-  dsimp only
-  have he := energy_factor q k c (j+1) hq hk hc
-  apply_fun (fun s : ℂ => s*c) at he
-  rw [div_mul_cancel₀ _ hc] at he
-  have ht : (η*k - η*k*q^(j+1))*((η*k)⁻¹-η*k*q^j) =
-      (q^(j+1)-1)*(k^2*q^(j+1)-1) := by
-    have hs : (η*k)^2*q^j = k^2*q^(j+1) := by
-      rw [pow_succ, hqη]
-      ring
-    calc
-      _ = (1-q^(j+1))*(1-(η*k)^2*q^j) := by field_simp
-      _ = _ := by rw [hs]; ring
-  calc
-    _ = -d * (((q^(j+1)-1)*(k^2*q^(j+1)-1))*c) := by rw [he]; ring
-    _ = -u*v*(η*k - η*k*q^(j+1))*((η*k)⁻¹-η*k*q^j) := by
-      calc
-        _ = -(c*d)*((q^(j+1)-1)*(k^2*q^(j+1)-1)) := by ring
-        _ = -(u*v)*((q^(j+1)-1)*(k^2*q^(j+1)-1)) := by rw [huv]
-        _ = _ := by rw [← ht]; ring
-
-#print axioms doubleHop_detuning_eq_tile
-
-
-/-- The first equality of the manuscript's signed reflection formula. The
-left-hand side is the actual forward tiling expansion with denominators
-cleared, divided by the product of interior detunings. -/
-theorem manuscript_forward_tiling_formula (α : ℝ) (hα : Irrational α) (R : ℤ)
-    (h : ℕ) (hh : 0 < h) (c d u v y : ℂ) (hc : c ≠ 0) (huv : u*v = c*d) :
-    let w := Real.pi * α
-    let q := phase (2*w)
-    let k := phase (R*Real.pi-h*w)
-    let η := phase w
-    let Z := fun j : ℕ => η*k*q^j
-    let δ := fun j : ℕ => freeEnergy q k c 0 - freeEnergy q k c j
-    let den := ∏ j ∈ Finset.range (h-1), δ (j+1)
-    tilingWeight (fun j => y+(u+v)*Z j)
-      (fun j => d*(k*q^(j+1))*δ (j+1)) 0 h / den =
-      (∏ j : Fin h, physicalFactor q k η u v y j.val) / den := by
-  dsimp only
-  set w := Real.pi * α
-  set q := phase (2*w)
-  set k := phase (R*Real.pi-h*w)
-  set η := phase w
-  let a := η*k
-  have hq : q ≠ 0 := phase_ne_zero _
-  have hk : k ≠ 0 := phase_ne_zero _
-  have hη : η ≠ 0 := phase_ne_zero _
-  have hqη : q = η^2 := by change phase (2*w) = (phase w)^2; rw [phase_pow]; norm_num
-  have hroot (n : ℕ) (hn : 0 < n) : q^n ≠ 1 := by
-    change phase (2*(Real.pi*α)) ^ n ≠ 1
-    rw [← mul_assoc]
-    exact phase_pow_ne_one_of_irrational α hα n hn
-  have har : a^2*q^(h-1) = 1 := by
-    rw [show a^2 = η^2*k^2 by exact mul_pow η k 2, ← hqη]
-    have hqh : q * q^(h-1) = q^h := by
-      rw [← pow_succ', Nat.sub_add_cancel (by omega : 1 ≤ h)]
-    rw [mul_comm q (k^2), mul_assoc, hqh]
-    exact resonant_phase w R h
-  have hdouble : (fun j : ℕ => d*(k*q^(j+1))*(freeEnergy q k c 0-freeEnergy q k c (j+1))) =
-      (fun j : ℕ => -u*v*(a-a*q^(j+1))*(a⁻¹-a*q^j)) :=
-    funext (fun j => doubleHop_detuning_eq_tile q k η c d u v j hq hk hη hc hqη huv)
-  rw [hdouble, manuscript_signed_tiling_product a q u v y (mul_ne_zero hη hk) hq hroot har]
-  congr 1
-  exact Finset.prod_congr rfl (fun j _ => by simp [physicalFactor, a, mul_assoc])
-
-#print axioms manuscript_forward_tiling_formula
 
 end ExtendedHarper.Reflection

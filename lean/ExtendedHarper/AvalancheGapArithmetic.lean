@@ -105,8 +105,6 @@ theorem avalanche_huge_gap_middle_scale {q q' N : ℕ} (hq : (8 : ℝ) ≤ q)
   exact ⟨b,hb,hpow.le,hPX,(mul_le_mul_of_nonneg_left hPu (by norm_num)).trans
     ((mul_le_mul_of_nonneg_right he₁ (Nat.cast_nonneg _)).trans_eq' (by dsimp [z]; ring)),he₂,hPu⟩
 
-#print axioms avalanche_huge_gap_middle_scale
-
 theorem scale_linear_le_exp_eventually (A b : ℝ) (hb : 0 < b) :
     ∀ᶠ q : ℕ in atTop, A*(q : ℝ) ≤ Real.exp (b*(q : ℝ)) := by
   have ht := (tendsto_exp_mul_div_rpow_atTop (1 : ℝ) b hb).comp
@@ -152,8 +150,6 @@ theorem avalanche_moderate_gap_scale (G M : ℕ) (hG : 0 < G) :
       (Real.exp_nonneg (-(q : ℝ)/2))
     rw [← Real.exp_add,show -(q : ℝ)/2+(q : ℝ)=(q : ℝ)/2 by ring] at ht
     exact hhalf.trans ht
-
-#print axioms avalanche_moderate_gap_scale
 
 /-- The first intermediate scale is aligned with the predecessor
 denominator of a huge jump. It is still inside the initial short window
@@ -217,8 +213,6 @@ theorem avalanche_huge_gap_first_scale (G M : ℕ) (hG : 0 < G) {d : ℝ}
     rw [neg_mul,Real.exp_neg,← div_eq_inv_mul]
     exact (le_div_iff₀ (Real.exp_pos _)).mpr (by rwa [mul_comm])
 
-#print axioms avalanche_huge_gap_first_scale
-
 theorem avalanche_huge_gap_last_scale {G q₀ q q' P : ℕ} (hG : 0 < G)
     (hq₀ : (1 : ℝ) ≤ q₀) (hq : q₀ ≤ q) (hG₁ : (G : ℝ) ≤ Real.exp (q : ℝ))
     (hP : 0 < P) (hgap : Real.exp (10*(q₀ : ℝ)) < (q' : ℝ))
@@ -263,5 +257,4 @@ theorem avalanche_huge_gap_last_scale {G q₀ q q' P : ℕ} (hG : 0 < G)
   · exact (div_le_iff₀ (hqp.trans_le hQ)).mpr
       (hh.trans (mul_le_mul_of_nonneg_left hQ (Real.exp_nonneg _)))
 
-#print axioms avalanche_huge_gap_last_scale
 end ExtendedHarper

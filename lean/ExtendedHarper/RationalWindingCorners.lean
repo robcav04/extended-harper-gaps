@@ -33,6 +33,98 @@ private theorem windingExtreme {q : ℕ} (b : Fin q → Fin 3) (c : Fin 3)
     simp at hh h
     omega
 
+/-- Any coefficient on a maximal-period winding is independent of
+the spectral parameter. An extreme displacement in either coordinate
+forces every row to use a hop, not the stationary energy label. -/
+theorem windingCoefficient_extreme_energy_independent
+    (p : ℤ) (q : ℕ) (hq : 0 < q) (t : Hoppings) (z z' : ℂ) (u v : ℤ)
+    (he : u = -(q : ℤ) ∨ u = (q : ℤ) ∨ v = -(q : ℤ) ∨ v = (q : ℤ)) :
+    windingCoefficient p q hq t z u v = windingCoefficient p q hq t z' u v := by
+  classical
+  unfold windingCoefficient
+  apply Finset.sum_congr rfl
+  intro σ _
+  apply Finset.sum_congr rfl
+  intro a _
+  split_ifs with h <;> try rfl
+  unfold windingTerm
+  congr 1
+  apply Finset.prod_congr rfl
+  intro j _
+  have hstep : (a j).1 ≠ 1 ∨ (a j).2 ≠ 1 := by
+    rcases he with hu | hu | hv | hv
+    · left
+      have hm : (∑ k, (((a k).1.val : ℤ)-1)) = (q : ℤ)*(((0 : Fin 3).val : ℤ)-1) := by
+        simpa [windingX, windingDisplacement, hu] using h.1
+      rw [congrFun (windingExtreme _ 0 (by decide) hm) j]
+      decide
+    · left
+      have hm : (∑ k, (((a k).1.val : ℤ)-1)) = (q : ℤ)*(((2 : Fin 3).val : ℤ)-1) := by
+        simpa [windingX, windingDisplacement, hu] using h.1
+      rw [congrFun (windingExtreme _ 2 (by decide) hm) j]
+      decide
+    · right
+      have hm : (∑ k, (((a k).2.val : ℤ)-1)) = (q : ℤ)*(((0 : Fin 3).val : ℤ)-1) := by
+        simpa [windingY, windingDisplacement, hv] using h.2
+      rw [congrFun (windingExtreme _ 0 (by decide) hm) j]
+      decide
+    · right
+      have hm : (∑ k, (((a k).2.val : ℤ)-1)) = (q : ℤ)*(((2 : Fin 3).val : ℤ)-1) := by
+        simpa [windingY, windingDisplacement, hv] using h.2
+      rw [congrFun (windingExtreme _ 2 (by decide) hm) j]
+      decide
+  rcases hstep with hx | hy
+  · simp [windingEntry,windingWeight,hx]
+  · simp [windingEntry,windingWeight,hy]
+
+/-- All eight noncentral coefficients of the whole-period determinant
+are energy-independent, including periods one and two. -/
+theorem windingCoefficient_noncentral_energy_independent
+    (p : ℤ) (q : ℕ) (hq : 0 < q) (t : Hoppings) (z z' : ℂ) (u v : ℤ)
+    (hu : u ∈ wholeWindingPowers q) (hv : v ∈ wholeWindingPowers q)
+    (h : ¬ (u = 0 ∧ v = 0)) :
+    windingCoefficient p q hq t z u v = windingCoefficient p q hq t z' u v := by
+  apply windingCoefficient_extreme_energy_independent p q hq t z z' u v
+  simp only [wholeWindingPowers,Finset.mem_insert,Finset.mem_singleton] at hu hv
+  rcases hu with hu | hu | hu
+  · exact Or.inl hu
+  · rcases hv with hv | hv | hv
+    · exact Or.inr (Or.inr (Or.inl hv))
+    · exact (h ⟨hu,hv⟩).elim
+    · exact Or.inr (Or.inr (Or.inr hv))
+  · exact Or.inr (Or.inl hu)
+
+/-- The exact Chambers separation: the central coefficient contains
+all energy dependence; the eight wrap coefficients can be taken at
+zero energy. -/
+theorem rationalCharacteristic_central_add_wraps (p : ℤ) (q : ℕ) (hq : 0 < q)
+    (hpq : Int.gcd (q : ℤ) p = 1) (θ φ : ℝ) (t : Hoppings) (z : ℂ) :
+    rationalCharacteristic p q hq θ φ t z = windingCoefficient p q hq t z 0 0 +
+      ∑ u ∈ wholeWindingPowers q, ∑ v ∈ wholeWindingPowers q,
+        if u = 0 ∧ v = 0 then 0 else
+          windingCoefficient p q hq t 0 u v * Reflection.phase ((u : ℝ)*θ+(v : ℝ)*φ) := by
+  classical
+  rw [rationalCharacteristic_whole_windings p q hq hpq]
+  let P := windingCoefficient p q hq t z 0 0
+  have h0 : (0 : ℤ) ∈ wholeWindingPowers q := by simp [wholeWindingPowers]
+  have hsplit :
+      (∑ u ∈ wholeWindingPowers q, ∑ v ∈ wholeWindingPowers q,
+        if u = 0 ∧ v = 0 then P else (0 : ℂ)) = P := by
+    rw [Finset.sum_eq_single_of_mem 0 h0 (by intro u _ hu; simp [hu])]
+    simp [h0]
+  change _ = P + _
+  rw [← hsplit,← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro u hu
+  rw [← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro v hv
+  by_cases h : u = 0 ∧ v = 0
+  · obtain ⟨rfl,rfl⟩ := h
+    simp [P, Reflection.phase]
+  · rw [if_neg h,if_neg h,zero_add,
+      windingCoefficient_noncentral_energy_independent p q hq t z 0 u v hu hv h]
+
 theorem windingCoefficient_corner (p : ℤ) (q : ℕ) (hq : 0 < q) (t : Hoppings) (z : ℂ)
     (c : WindingStep) (hx : c.1 ≠ 1) (hy : c.2 ≠ 1) :
     windingCoefficient p q hq t z ((q : ℤ)*(windingDisplacement c).1) ((q : ℤ)*(windingDisplacement c).2) =
@@ -111,8 +203,5 @@ theorem windingCoefficient_corner_bound (p : ℤ) (q : ℕ) (hq : 0 < q)
       s^2 * |D| ≤ 1 * |D| := mul_le_mul_of_nonneg_right hs' (abs_nonneg D)
       _ ≤ C := by simpa using hD
   · simp [abs_of_pos hC]
-
-#print axioms windingCoefficient_southeast_norm
-#print axioms windingCoefficient_corner_bound
 
 end ExtendedHarper

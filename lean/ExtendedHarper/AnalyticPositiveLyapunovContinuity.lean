@@ -169,5 +169,4 @@ theorem positive_normalized_continuousAt_of_matrix_proxy
       (avalancheScaleCenter (L z) N-avalancheScaleCenter (L p) N)).trans (add_le_add hz' hclose.le)
     linarith only [hh,hp,hsmall'])
 
-#print axioms positive_normalized_continuousAt_of_matrix_proxy
 end ExtendedHarper

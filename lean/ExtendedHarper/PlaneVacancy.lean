@@ -1,7 +1,7 @@
 import ExtendedHarper.VacancyRankOne
 import ExtendedHarper.MagneticTrace
 
-/-! The rank-one vacancy condition for the actual plane operator: a mode
+/-! The rank-one vacancy condition for the plane operator: a mode
 on the punctured lattice has exactly one possibly nonzero residual
 coordinate in its extension by zero. -/
 
@@ -79,6 +79,4 @@ theorem planeVacancyMode_eq_smul_resolvent_origin {H : PlaneOperator} {E : ℂ} 
   rw [planeGapEquiv_symm_apply] at he
   exact ⟨a,ha,he⟩
 
-#print axioms planeVacancy_iff_resolvent_origin_zero
-#print axioms planeVacancyMode_eq_smul_resolvent_origin
 end ExtendedHarper

@@ -1,6 +1,6 @@
-import ExtendedHarper.RationalWindingCorners
 import Mathlib.RingTheory.RootsOfUnity.Complex
 import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
+import ExtendedHarper.RationalWindingCorners
 
 /-! The three east-going labels yield the east circuit. Keep them
 separate until the product of wrapped bonds has been formed. -/
@@ -184,8 +184,5 @@ theorem root_binomial_product {q : ℕ} (hq : 0 < q) {ω : ℂ} (hω : IsPrimiti
     _ = ∏ j : Fin q, b * (b⁻¹-f j) := by simp_rw [hterm]
     _ = b^q * (b⁻¹^q - 1) := by rw [Finset.prod_mul_distrib, ← he]; simp
     _ = 1-(-a)^q := by rw [mul_sub,← mul_pow,mul_inv_cancel₀ hb,one_pow,mul_one]
-
-#print axioms eastCircuit_eq_highest_east
-#print axioms root_binomial_product
 
 end ExtendedHarper

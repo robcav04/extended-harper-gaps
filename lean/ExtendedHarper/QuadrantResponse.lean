@@ -4,7 +4,8 @@ import ExtendedHarper.QuadrantSourceIdentity
 import ExtendedHarper.PlaneVacancy
 import ExtendedHarper.RestoringParameters
 
-/-! Nonorigin part of the manuscript's midpoint-weighted real response equation. -/
+/-! The part away from the origin of the midpoint-weighted real response equation (5.3).
+-/
 
 noncomputable section
 namespace ExtendedHarper
@@ -38,7 +39,7 @@ private theorem quadrantBond_apply (α : ℝ) (t : Hoppings) (f : Plane) (p : Si
   simp only [quadrantBondOperator,add_apply,lp.coeFn_add,Pi.add_apply,
     midpointWeightedPair_apply]
 
-private theorem quadrantBond_offAxes (α : ℝ) (t : Hoppings) (f : Plane) (p : Site)
+theorem quadrantBond_offAxes (α : ℝ) (t : Hoppings) (f : Plane) (p : Site)
     (hx : p.1 ≠ 0) (hy : p.2 ≠ 0) :
     quadrantBondOperator α t f p = (quadrantWeight p : ℂ) *
       ((hamiltonian α t f p+hamiltonian (-α) t f p)/2) := by
@@ -73,8 +74,7 @@ private theorem cos_axis_neg (α : ℝ) (k : ℤ) :
     Real.cos (Real.pi*α*(-(k : ℝ))) = Real.cos (Real.pi*α*(k : ℝ)) := by
   rw [mul_neg,Real.cos_neg]
 
-
-private theorem quadrantBond_horizontal (α : ℝ) (t : Hoppings) (f : Plane)
+theorem quadrantBond_horizontal (α : ℝ) (t : Hoppings) (f : Plane)
     (k : ℤ) (hk : k ≠ 0) (hb : aboveAxisForce t f k = belowAxisForce t f k) :
     quadrantBondOperator α t f (k,0) =
       (quadrantWeight (k,0) : ℂ) *
@@ -111,8 +111,7 @@ private theorem quadrantBond_horizontal (α : ℝ) (t : Hoppings) (f : Plane)
     simp only [show k + 1 = 1 + k by omega, show k + -1 = -1 + k by omega]
     ring
 
-
-private theorem quadrantBond_vertical (α : ℝ) (t : Hoppings) (f : Plane)
+theorem quadrantBond_vertical (α : ℝ) (t : Hoppings) (f : Plane)
     (k : ℤ) (hk : k ≠ 0) (hb : leftAxisForce t f k = rightAxisForce t f k) :
     quadrantBondOperator α t f (0,k) =
       (quadrantWeight (0,k) : ℂ) *
@@ -149,128 +148,10 @@ private theorem quadrantBond_vertical (α : ℝ) (t : Hoppings) (f : Plane)
     simp only [show k + 1 = 1 + k by omega, show k + -1 = -1 + k by omega]
     ring
 
-
-/-- At all nonorigin sites, the real midpoint-weighted hopping is the
-site weight times the original driven hopping. -/
-theorem quadrantBond_resolvent_nonorigin {α : ℝ} (hα : Irrational α) (t : Hoppings) {E : ℂ}
-    (hE : E ∉ spectrum ℂ (hamiltonian α t)) {p : Site} (hp : p ≠ (0,0)) :
-    let f := resolvent (hamiltonian α t) E origin
-    quadrantBondOperator α t f p = (quadrantWeight p : ℂ)*hamiltonian α t f p := by
-  intro f
-  have havg : quadrantBondOperator α t f p = (quadrantWeight p : ℂ) *
-        ((hamiltonian α t f p+hamiltonian (-α) t f p)/2) := by
-    obtain ⟨x,y⟩ := p
-    by_cases hx : x = 0
-    · subst x
-      have hy : y ≠ 0 := fun h => hp (by rw [h])
-      exact quadrantBond_vertical α t f y hy (vertical_axis_balance hα t hE hy)
-    · by_cases hy : y = 0
-      · subst y
-        exact quadrantBond_horizontal α t f x hx (horizontal_axis_balance hα t hE hx)
-      · exact quadrantBond_offAxes α t f (x,y) hx hy
-  rw [havg,congrArg (fun v : Plane => v p) (reverseField_resolvent_response α t hE)]
-  ring
-
 def quadrantForce (α : ℝ) (t : Hoppings) (E : ℂ) : ℂ :=
   originTrace (quadrantBondOperator α t * resolvent (hamiltonian α t) E)
 
-theorem quadrantResponse_eq_force {α : ℝ} (hα : Irrational α) (t : Hoppings) {E : ℂ}
-    (hE : E ∉ spectrum ℂ (hamiltonian α t)) :
-    let f := resolvent (hamiltonian α t) E origin
-    quadrantBondOperator α t f - E • quadrantSiteOperator f = quadrantForce α t E • origin := by
-  intro f
-  have h := (planeGapEquiv (hamiltonian α t) E hE).apply_symm_apply origin
-  rw [planeGapEquiv_symm_apply,planeGapEquiv_apply] at h
-  change E • f - hamiltonian α t f = origin at h
-  let u : Plane := quadrantBondOperator α t f - E • quadrantSiteOperator f
-  change u = _
-  have hu : ∀ p : Site, p ≠ (0,0) → u p = 0 := by
-    intro p hp
-    have he := congrArg (fun v : Plane => v p) h
-    change (E • f - hamiltonian α t f : Plane) p = origin p at he
-    simp only [lp.coeFn_sub,lp.coeFn_smul,Pi.sub_apply,Pi.smul_apply,smul_eq_mul,
-      origin,lp.single_apply_ne 2 (0,0) 1 hp,sub_eq_zero] at he
-    change (quadrantBondOperator α t f - E • quadrantSiteOperator f : Plane) p = 0
-    simp only [lp.coeFn_sub,lp.coeFn_smul,Pi.sub_apply,Pi.smul_apply,smul_eq_mul,
-      quadrantSiteOperator_apply]
-    have hw := quadrantBond_resolvent_nonorigin hα t hE hp
-    change quadrantBondOperator α t f p = _ at hw
-    rw [hw, ← he]
-    ring
-  rw [residual_eq_smul_origin hu]
-  have h0 : u (0,0) = quadrantForce α t E := by
-    change (quadrantBondOperator α t f - E • quadrantSiteOperator f : Plane) (0,0) = _
-    simp only [lp.coeFn_sub,lp.coeFn_smul,Pi.sub_apply,Pi.smul_apply,smul_eq_mul,
-      quadrantSiteOperator_apply]
-    have hz : quadrantWeight (0,0) = 0 := by simp [quadrantWeight]
-    rw [hz,Complex.ofReal_zero,zero_mul,mul_zero,sub_zero]
-    rfl
-  rw [h0]
-
-#print axioms quadrantResponse_eq_force
-
 open scoped InnerProductSpace
-
-theorem quadrantForce_at_vacancy {α : ℝ} (hα : Irrational α) (t : Hoppings) {E : ℝ}
-    (hE : (E : ℂ) ∉ spectrum ℂ (hamiltonian α t))
-    (hv : originTrace (resolvent (hamiltonian α t) (E : ℂ)) = 0) :
-    let v := resolvent (hamiltonian α t) (E : ℂ) origin
-    quadrantForce α t (E : ℂ) = -((inner ℂ (quadrantSiteOperator v) v) / (‖v‖^2 : ℝ)) := by
-  intro v
-  let H := hamiltonian α t
-  let K := quadrantBondOperator α t
-  let Q := quadrantSiteOperator
-  let R := resolvent H (E : ℂ)
-  let dv : Plane := (-(R^2)) origin
-  let F : PlaneOperator := K - (E : ℂ) • Q
-  have hR := spectrum.hasDerivAt_resolvent_const_left (spectrum.notMem_iff.mp hE)
-  have hvD : HasDerivAt (fun z : ℂ => resolvent H z origin) dv (E : ℂ) :=
-    (ContinuousLinearMap.apply ℂ Plane origin).hasFDerivAt.comp_hasDerivAt _ hR
-  have hFD : HasDerivAt (fun z : ℂ => K - z • Q) (-Q) (E : ℂ) := by
-    simpa [Pi.sub_def] using (hasDerivAt_const (E : ℂ) K).sub ((hasDerivAt_id (E : ℂ)).smul_const Q)
-  have hleft : HasDerivAt (fun z : ℂ => (K-z • Q) (resolvent H z origin))
-      (F dv-Q v) (E : ℂ) := by
-    simpa [F,v,sub_eq_add_neg,add_comm] using hFD.clm_apply hvD
-  let traceK : PlaneOperator →L[ℂ] ℂ := originTrace.comp (ContinuousLinearMap.mul ℂ PlaneOperator K)
-  have hbD : HasDerivAt (quadrantForce α t) (traceK (-R^2)) (E : ℂ) :=
-    traceK.hasFDerivAt.comp_hasDerivAt _ hR
-  have heq : (fun z : ℂ => (K-z • Q) (resolvent H z origin)) =ᶠ[nhds (E : ℂ)]
-      (fun z : ℂ => quadrantForce α t z • origin) := by
-    filter_upwards [(spectrum.isClosed H).isOpen_compl.eventually_mem hE] with z hz
-    exact quadrantResponse_eq_force hα t hz
-  have hdiff := hleft.unique ((hbD.smul_const origin).congr_of_eventuallyEq heq)
-  have hQ : IsSelfAdjoint Q := by
-    rw [ContinuousLinearMap.isSelfAdjoint_iff']
-    unfold Q quadrantSiteOperator
-    rw [planeWeightedShift_adjoint]
-    ext w p
-    simp [planeWeightedShift_apply]
-  have hF : IsSelfAdjoint F := by
-    have hEQ : IsSelfAdjoint ((E : ℂ) • Q) :=
-      (show IsSelfAdjoint (E : ℂ) by simp [isSelfAdjoint_iff]).smul hQ
-    rw [ContinuousLinearMap.isSelfAdjoint_iff']
-    change (K-(E : ℂ) • Q).adjoint = _
-    rw [map_sub,ContinuousLinearMap.isSelfAdjoint_iff'.mp hEQ,
-      ContinuousLinearMap.isSelfAdjoint_iff'.mp (quadrantBondOperator_selfAdjoint α t)]
-  have hpair := quadrantSource_pair_identity F Q hF ((originTrace_eq_inner _).symm.trans hv)
-    (quadrantResponse_eq_force hα t hE) hdiff
-  change inner ℂ (Q v) v = quadrantForce α t (E : ℂ) * inner ℂ dv origin at hpair
-  have hgreen : inner ℂ dv origin = -((‖v‖^2 : ℝ) : ℂ) := by
-    have ha := ContinuousLinearMap.isSelfAdjoint_iff'.mp
-      (planeResolvent_selfAdjoint_real H (hamiltonian_selfAdjoint α t) E)
-    change R.adjoint = R at ha
-    have he := ContinuousLinearMap.adjoint_inner_left R origin (R origin)
-    rw [ha] at he
-    change inner ℂ (-(R (R origin))) origin = _
-    rw [inner_neg_left,he,inner_self_eq_norm_sq_to_K]
-    simp only [RCLike.ofReal_eq_complex_ofReal, ← Complex.ofReal_pow]
-    rfl
-  rw [hgreen, mul_neg] at hpair
-  have hn : (↑(‖v‖^2) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr
-    (pow_ne_zero _ (norm_ne_zero_iff.mpr (planeResolvent_origin_ne_zero hE)))
-  rw [← neg_div, eq_div_iff hn, hpair,neg_neg]
-
-#print axioms quadrantForce_at_vacancy
 
 /-- The logarithmic restoring-path velocity has factors 1, 1, 0 and 2. -/
 def restoringVelocity (_C D x y s : ℝ) : Hoppings := ⟨s*x,s*y,0,2*s^2*D⟩
@@ -313,11 +194,25 @@ theorem restoringVelocity_source (α C D x y s : ℝ) :
 theorem restoringVelocity_trace_force (α C D x y s : ℝ) (E : ℂ) :
     originTrace (hamiltonian α (restoringVelocity C D x y s) *
       resolvent (hamiltonian α (restoringHops C D x y s)) E) =
-      2*quadrantForce α (restoringHops C D x y s) E :=
-  restoringVelocity_origin_eval α C D x y s _
-
-#print axioms restoringVelocity_source
-#print axioms restoringVelocity_trace_force
+      2*quadrantForce α (restoringHops C D x y s) E := by
+  let A := hamiltonian α (restoringVelocity C D x y s)
+  let K := quadrantBondOperator α (restoringHops C D x y s)
+  let v := resolvent (hamiltonian α (restoringHops C D x y s)) E origin
+  rw [originTrace_eq_inner, quadrantForce, originTrace_eq_inner]
+  change inner ℂ origin (A v) = 2*inner ℂ origin (K v)
+  have hA := ContinuousLinearMap.adjoint_inner_right A v origin
+  have hK := ContinuousLinearMap.adjoint_inner_right K v origin
+  rw [show A.adjoint = A from ContinuousLinearMap.isSelfAdjoint_iff'.mp
+    (hamiltonian_selfAdjoint α (restoringVelocity C D x y s))] at hA
+  rw [show K.adjoint = K from ContinuousLinearMap.isSelfAdjoint_iff'.mp
+    (quadrantBondOperator_selfAdjoint α (restoringHops C D x y s))] at hK
+  have hAo : inner ℂ origin (A v) = inner ℂ (A origin) v := by
+    simpa only [inner_conj_symm] using (congrArg (starRingEnd ℂ) hA).symm
+  have hKo : inner ℂ origin (K v) = inner ℂ (K origin) v := by
+    simpa only [inner_conj_symm] using (congrArg (starRingEnd ℂ) hK).symm
+  rw [hAo, hKo, show A origin = (2 : ℂ) • K origin from
+    restoringVelocity_source α C D x y s]
+  simp only [inner_smul_left, map_ofNat]
 
 theorem restoringVelocity_hasDerivAt (α C D x y ℓ : ℝ) :
     HasDerivAt (fun u : ℝ => hamiltonian α (restoringHops C D x y (Real.exp u)))
@@ -333,5 +228,4 @@ theorem restoringVelocity_hasDerivAt (α C D x y ℓ : ℝ) :
   simpa [hamiltonian,restoringHops,restoringVelocity,pairedHop,bond,Pi.add_def] using
     ((hx.add hy).add hC).add hD
 
-#print axioms restoringVelocity_hasDerivAt
 end ExtendedHarper

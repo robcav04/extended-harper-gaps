@@ -1,7 +1,7 @@
 import ExtendedHarper.RationalCircleMeans
 
 /-! Two successive Jensen bounds select the southeast winding of
-the actual rational magnetic determinant. -/
+the rational magnetic determinant. -/
 
 noncomputable section
 namespace ExtendedHarper
@@ -101,17 +101,5 @@ theorem rationalPlane_potential_lower_offReal (p : ℤ) (q : ℕ) (hq : 0 < q)
     Real.log ‖((z : ℂ) • 1-boundaryTorusBlock p q hq t ψ φ).det‖ ∂μ₀ ∂μ₀ at hlo
   rw [← rationalPlane_logPotential_offReal p q hq t z hz,ha,Real.log_pow] at hlo
   exact le_of_mul_le_mul_left hlo (by positivity : 0 < (q : ℝ))
-
-theorem rationalPlane_potential_lower (p : ℤ) (q : ℕ) (hq : 0 < q)
-    (hpq : Int.gcd (q : ℤ) p = 1) {C D x y s : ℝ} (hC : 0 < C) (E : ℝ) :
-    (Real.log C : EReal) ≤ siteLogPotential
-      (siteEnergyMeasure (hamiltonian (rationalFlux p q) (restoringHops C D x y s))
-      (hamiltonian_selfAdjoint (rationalFlux p q) (restoringHops C D x y s))) E := by
-  apply le_iInf
-  intro n
-  exact EReal.coe_le_coe_iff.mpr (rationalPlane_potential_lower_offReal p q hq hpq hC
-    (verticalEnergy E n) (verticalEnergy_im_ne_zero E n))
-
-#print axioms rationalPlane_potential_lower
 
 end ExtendedHarper

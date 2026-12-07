@@ -1,9 +1,9 @@
 import ExtendedHarper.RationalBlochEigenvalues
 import ExtendedHarper.JacobiSiteMeasure
 
-/-! The averaged empirical eigenvalue probability is exactly the
-magnetic site probability. Identify them by the checked normalized
-trace moments and compact-support polynomial approximation. -/
+/-! The averaged empirical eigenvalue probability of the rational fibres is the site
+spectral probability, by the normalised trace moments and polynomial approximation on a
+compact interval. -/
 
 noncomputable section
 namespace ExtendedHarper
@@ -116,7 +116,5 @@ theorem siteEnergyMeasure_eq_blochEnergyMeasure (p : ℤ) (q : ℕ) (hq : 0 < q)
   rw [integral_siteEnergyMeasure_continuous A hA _ (by fun_prop),cfc_pow_id (R := ℝ) _ n hA,
     blochEnergyMeasure_pow,originTrace_eq_inner]
   rfl
-
-#print axioms siteEnergyMeasure_eq_blochEnergyMeasure
 
 end ExtendedHarper

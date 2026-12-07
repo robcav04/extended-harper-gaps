@@ -12,7 +12,7 @@ local notation "𝕋" => AddCircle PhasePeriod
 local notation "μ₀" => (@AddCircle.haarAddCircle PhasePeriod phasePeriod_pos)
 
 /-- The positive-measure-cut branch uses the exact DFZ winding count in
-each individual block, then the actual pointwise finite IDS. -/
+each individual block, then the pointwise finite IDS. -/
 theorem dfz_continuousCircle_case_two (α : ℝ) (hα : Irrational α) (a b : C(𝕋,ℝ))
     (ha : ∀ φ, 0 ≤ a φ) (hcut : μ₀ {φ | a φ = 0} ≠ 0) (E : ℝ)
     (hE₀ : (E : ℂ) ∉ spectrum ℂ (continuousCircleJacobi α a b 0)) :
@@ -85,6 +85,4 @@ theorem dfz_corollary_1_3_continuous_circle (α : ℝ) (hα : Irrational α) (a 
   · exact dfz_continuousCircle_case_one α hα a b ha hcut E hE
   · exact dfz_continuousCircle_case_two α hα a b ha hcut E hE
 
-#print axioms dfz_continuousCircle_case_two
-#print axioms dfz_corollary_1_3_continuous_circle
 end ExtendedHarper

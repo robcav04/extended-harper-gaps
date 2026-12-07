@@ -1,5 +1,5 @@
-import ExtendedHarper.JacobiSturmLDL
 import Mathlib.Analysis.Matrix.Spectrum
+import ExtendedHarper.JacobiSturmLDL
 
 /-! Finite Sturm count at a nonzero-minor energy. We compare the LDL
 and the spectral diagonalizations by the same quadratic signature. -/
@@ -101,5 +101,4 @@ theorem jacobiFinite_sturm_count (a b : ℕ → ℝ) (E : ℝ) (N : ℕ)
   ext i
   exact jacobiPivot_negative_iff a b E ha i.val
 
-#print axioms jacobiFinite_sturm_count
 end ExtendedHarper

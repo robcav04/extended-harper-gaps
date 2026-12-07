@@ -1,6 +1,6 @@
 import ExtendedHarper.RationalCellHops
 
-/-! The actual periodic Jacobi row is intertwined with multiplication
+/-! The periodic Jacobi row is intertwined with multiplication
 by the boundary-wrap Bloch matrix. -/
 
 noncomputable section
@@ -143,7 +143,5 @@ theorem boundaryCircleBlock_real (p : ℤ) (q : ℕ) (hq : 0 < q) (ψ φ : ℝ) 
       rationalBoundaryBlock p q hq ψ φ t := by
   simp only [boundaryCircleBlock,boundaryCirclePair,boundaryCircleHop_real,
     rationalBoundaryBlock,rationalBoundaryPair]
-
-#print axioms rationalRow_BlochIntertwines
 
 end ExtendedHarper

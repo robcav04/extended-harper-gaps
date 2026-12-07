@@ -219,5 +219,4 @@ theorem analyticShiftLyapunov_continuousAt_nonsingular {P : Type*} [TopologicalS
   rw [show N.domRestrict L = _ from funext hLe]
   exact hC'
 
-#print axioms analyticShiftLyapunov_continuousAt_nonsingular
 end ExtendedHarper

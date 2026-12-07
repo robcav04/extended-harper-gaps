@@ -1,9 +1,9 @@
-import ExtendedHarper.UndividedTransfer
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Subadditive
+import ExtendedHarper.UndividedTransfer
 
-/-! Ordered transfer products and the elementary subadditive step in
-the definition of the mean growth rate used in §4.2. -/
+/-! Ordered transfer products and the subadditive step in the definition of the mean
+growth rate (the Lyapunov exponent of Theorem 4.1). -/
 
 noncomputable section
 namespace ExtendedHarper
@@ -91,8 +91,5 @@ theorem jacobiCocycleProduct_mul_period (A : JacobiCocycle) (ω : AddCircle Phas
   | succ m ih =>
     have hh : (m*q) • ω = 0 := by rw [Nat.mul_comm,mul_nsmul,hω,nsmul_zero]
     rw [Nat.succ_mul,jacobiCocycleProduct_add,ih,hh,add_zero,pow_succ']
-
-#print axioms jacobiCocycleLogMean_has_growth_rate
-#print axioms jacobiCocycleProduct_mul_period
 
 end ExtendedHarper

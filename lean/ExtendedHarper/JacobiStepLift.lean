@@ -1,7 +1,7 @@
 import ExtendedHarper.JacobiPrincipalAngle
 import ExtendedHarper.JacobiSuspension
 
-/-! An actual lifted DFZ interpolation step. Only the first stage can
+/-! A lifted DFZ interpolation step. Only the first stage can
 cross the horizontal projective line when the current first coordinate
 and the two bonds are nonzero. -/
 
@@ -177,9 +177,6 @@ theorem jacobiStepLift_projects (E b p₀ p₁ : ℝ) {v : Fin 2 → ℝ} {u : �
     rw [AddCircle.coe_add,show (((⌊principalProjectiveAngle v+1/2⌋ : ℤ) : ℝ) : AddCircle (1:ℝ)) = 0 from
       (AddCircle.coe_eq_zero_iff (1 : ℝ)).mpr ⟨⌊principalProjectiveAngle v+1/2⌋,by simp⟩,zero_add,fourier_principalProjectiveAngle hw]
 
-#print axioms jacobiStepLift_continuousOn
-#print axioms jacobiStepLift_projects
-
 theorem realProjectiveValue_eq_iff {u v : Fin 2 → ℝ} (hu : u ≠ 0) (hv : v ≠ 0) :
     realProjectiveValue u = realProjectiveValue v ↔ ∃ c : ℝ, c ≠ 0 ∧ u = c • v := by
   constructor
@@ -232,5 +229,4 @@ theorem projectiveEquality_iff_after_linear {M : Matrix (Fin 2) (Fin 2) ℝ}
   · rintro ⟨c,hc,rfl⟩
     exact ⟨c,hc,Matrix.mulVec_smul _ _ _⟩
 
-#print axioms projectiveEquality_iff_after_linear
 end ExtendedHarper

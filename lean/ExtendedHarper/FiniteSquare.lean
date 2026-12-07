@@ -1,8 +1,8 @@
-import ExtendedHarper.Covariance
 import Mathlib.Data.Int.Interval
 import Mathlib.Analysis.SpecificLimits.Basic
+import ExtendedHarper.Covariance
 
-/-! The same-square compression in §2.1 and the finite propagation statement
+/-! The same-square compression and the weighted closed-walk comparison
 underlying the normalized moment limit. -/
 
 noncomputable section
@@ -92,7 +92,6 @@ def squareProjection (L : ℕ) : PlaneOperator :=
 def squareCompression (L : ℕ) (H : PlaneOperator) : PlaneOperator :=
   squareProjection L * H * squareProjection L
 
-
 theorem norm_squareProjection_le (L : ℕ) : ‖squareProjection L‖ ≤ 1 := by
   apply ContinuousLinearMap.opNorm_le_bound _ (by norm_num)
   intro f
@@ -109,47 +108,182 @@ theorem norm_squareCompression_le (L : ℕ) (H : PlaneOperator) :
       gcongr <;> exact norm_squareProjection_le L
     _ = _ := by simp
 
-theorem norm_squareCompression_sub_le (L : ℕ) (H K : PlaneOperator) :
-    ‖squareCompression L H - squareCompression L K‖ ≤ ‖H - K‖ := by
-  have h : squareCompression L H - squareCompression L K = squareCompression L (H - K) := by
-    simp only [squareCompression, mul_sub, sub_mul]
-  rw [h]
-  exact norm_squareCompression_le L _
+open scoped BigOperators
+section WeightedWalks
 
-private theorem hamiltonian_depends_on_neighbors (α : ℝ) (t : Hoppings) (p : Site)
-    (f g : Plane) (h : ∀ q : Site, |q.1-p.1| ≤ 1 → |q.2-p.2| ≤ 1 → f q = g q) :
-    hamiltonian α t f p = hamiltonian α t g p := by
-  rw [hamiltonian_apply, hamiltonian_apply]
-  have hp (v : Site) (hx : |v.1| ≤ 1) (hy : |v.2| ≤ 1) : f (p+v) = g (p+v) :=
-    h (p+v) (by simpa [Prod.fst_add, add_sub_cancel_left] using hx)
-      (by simpa [Prod.snd_add, add_sub_cancel_left] using hy)
-  simp only [sub_eq_add_neg]
-  rw [hp (1,0) (by decide) (by decide), hp (-(1,0)) (by decide) (by decide),
-    hp (0,1) (by decide) (by decide), hp (-(0,1)) (by decide) (by decide),
-    hp (1,-1) (by decide) (by decide), hp (-(1,-1)) (by decide) (by decide),
-    hp (1,1) (by decide) (by decide), hp (-(1,1)) (by decide) (by decide)]
+attribute [local instance] Classical.propDecidable
 
-/-- A site at least `k` steps inside the square cannot detect a suppressed
-bond when applying the `k`th power. In particular the diagonal entries
-agree, by taking the input to be the site's point mass. -/
-theorem squareCompression_pow_apply_of_interior (α : ℝ) (t : Hoppings)
-    (L k : ℕ) (f : Plane) (p : Site) (hp : p ∈ squareInterior L k) :
-    ((squareCompression L (hamiltonian α t)) ^ k) f p = ((hamiltonian α t) ^ k) f p := by
-  induction k generalizing p with
-  | zero => simp
+/-- The eight oriented lattice steps that occur in the Hamiltonian. -/
+def planeWalkStep : Fin 8 → Site :=
+  ![(1,0), -(1,0), (0,1), -(0,1), (1,-1), -(1,-1), (1,1), -(1,1)]
+
+/-- The hopping coefficient times the straight-bond magnetic phase. -/
+def planeWalkStepWeight (α : ℝ) (t : Hoppings) (p : Site) (i : Fin 8) : ℂ :=
+  ((![(t.east : ℂ), t.east, t.north, t.north, t.southeast, t.southeast,
+      t.northeast, t.northeast] : Fin 8 → ℂ) i) * straightPhase α (planeWalkStep i) p
+
+/-- A length-indexed word in the eight possible hops. -/
+def PlaneWalk : ℕ → Type
+  | 0 => PUnit
+  | k+1 => Fin 8 × PlaneWalk k
+
+instance (k : ℕ) : Fintype (PlaneWalk k) := by
+  induction k with
+  | zero => exact inferInstanceAs (Fintype PUnit)
   | succ k ih =>
-    rw [pow_succ', pow_succ']
+    let _ : Fintype (PlaneWalk k) := ih
+    exact inferInstanceAs (Fintype (Fin 8 × PlaneWalk k))
+
+def planeWalkEndpoint : {k : ℕ} → Site → PlaneWalk k → Site
+  | 0, p, _ => p
+  | _+1, p, w => planeWalkEndpoint (p + planeWalkStep w.1) w.2
+
+/-- All visited vertices, including the initial and terminal vertices. -/
+def planeWalkVertices : {k : ℕ} → Site → PlaneWalk k → List Site
+  | 0, p, _ => [p]
+  | _+1, p, w => p :: planeWalkVertices (p + planeWalkStep w.1) w.2
+
+def planeWalkWeight (α : ℝ) (t : Hoppings) : {k : ℕ} → Site → PlaneWalk k → ℂ
+  | 0, _, _ => 1
+  | _+1, p, w =>
+      planeWalkStepWeight α t p w.1 * planeWalkWeight α t (p + planeWalkStep w.1) w.2
+
+def planeWalkInSquare {k : ℕ} (L : ℕ) (p : Site) (w : PlaneWalk k) : Prop :=
+  ∀ q ∈ planeWalkVertices p w, q ∈ latticeSquare L
+
+private theorem planeWalkInSquare_nil (L : ℕ) (p : Site) (w : PlaneWalk 0) :
+    planeWalkInSquare L p w ↔ p ∈ latticeSquare L := by
+  simp [planeWalkInSquare, planeWalkVertices]
+
+private theorem planeWalkInSquare_cons {k L : ℕ} (p : Site) (i : Fin 8) (w : PlaneWalk k) :
+    planeWalkInSquare L p (show PlaneWalk (k+1) from (i,w)) ↔
+      p ∈ latticeSquare L ∧ planeWalkInSquare L (p + planeWalkStep i) w := by
+  unfold planeWalkInSquare
+  simp [planeWalkVertices]
+
+private theorem planeWalkInSquare_start {k L : ℕ} {p : Site} {w : PlaneWalk k}
+    (h : planeWalkInSquare L p w) : p ∈ latticeSquare L := by
+  cases k with
+  | zero => exact (planeWalkInSquare_nil L p w).mp h
+  | succ k =>
+    change Fin 8 × PlaneWalk k at w
+    exact ((planeWalkInSquare_cons p w.1 w.2).mp h).1
+
+theorem hamiltonian_apply_sum_planeWalkStep (α : ℝ) (t : Hoppings) (f : Plane) (p : Site) :
+    hamiltonian α t f p =
+      ∑ i : Fin 8, planeWalkStepWeight α t p i * f (p + planeWalkStep i) := by
+  rw [hamiltonian_apply]
+  simp [Fin.sum_univ_succ, planeWalkStepWeight, planeWalkStep, sub_eq_add_neg]
+  ring
+
+/-- Iterating the Hamiltonian gives its weighted finite walk expansion. -/
+theorem hamiltonian_pow_apply_weighted_walks (α : ℝ) (t : Hoppings) (k : ℕ)
+    (f : Plane) (p : Site) :
+    ((hamiltonian α t)^k) f p =
+      ∑ w : PlaneWalk k, planeWalkWeight α t p w * f (planeWalkEndpoint p w) := by
+  induction k generalizing p with
+  | zero =>
+    change ((hamiltonian α t)^0) f p = ∑ _ : PUnit, 1 * f p
+    simp
+  | succ k ih =>
+    rw [pow_succ']
+    change hamiltonian α t (((hamiltonian α t)^k) f) p = _
+    rw [hamiltonian_apply_sum_planeWalkStep]
+    change _ = ∑ w : Fin 8 × PlaneWalk k, _
+    rw [Fintype.sum_prod_type]
+    simp_rw [ih, Finset.mul_sum, planeWalkWeight, planeWalkEndpoint, mul_assoc]
+
+/-- Compression removes precisely the path contributions that touch a
+vertex outside the square. Interior path weights and endpoints are unchanged. -/
+theorem squareCompression_pow_apply_surviving_walks (α : ℝ) (t : Hoppings) (L k : ℕ)
+    (f : Plane) (p : Site) (hp : p ∈ latticeSquare L) :
+    ((squareCompression L (hamiltonian α t))^k) f p =
+      ∑ w : PlaneWalk k, if planeWalkInSquare L p w then
+        planeWalkWeight α t p w * f (planeWalkEndpoint p w) else 0 := by
+  classical
+  induction k generalizing p with
+  | zero =>
+    simp_rw [show ∀ w : PlaneWalk 0, planeWalkInSquare L p w from
+      fun w => (planeWalkInSquare_nil L p w).2 hp, ite_true]
+    change ((squareCompression L (hamiltonian α t))^0) f p = ∑ _ : PUnit, 1 * f p
+    simp
+  | succ k ih =>
+    rw [pow_succ']
     change squareMask L (hamiltonian α t
-      (squareMask L (((squareCompression L (hamiltonian α t)) ^ k) f))) p =
-        hamiltonian α t (((hamiltonian α t) ^ k) f) p
-    rw [squareMask_apply_of_mem _ (squareInterior_subset hp)]
-    apply hamiltonian_depends_on_neighbors
-    intro q hx hy
-    have hq := squareInterior_move hp hx hy
-    rw [squareMask_apply_of_mem _ (squareInterior_subset hq), ih q hq]
+      (squareMask L (((squareCompression L (hamiltonian α t))^k) f))) p = _
+    rw [squareMask_apply_of_mem _ hp, hamiltonian_apply_sum_planeWalkStep]
+    change _ = ∑ w : Fin 8 × PlaneWalk k, _
+    rw [Fintype.sum_prod_type]
+    apply Finset.sum_congr rfl
+    intro i _
+    simp only [planeWalkInSquare_cons, hp, true_and, planeWalkWeight, planeWalkEndpoint]
+    let q := p + planeWalkStep i
+    by_cases hq : q ∈ latticeSquare L
+    · rw [squareMask_apply_of_mem _ hq, ih q hq, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro w _
+      by_cases hw : planeWalkInSquare L q w <;> simp [q] at hw ⊢ <;> simp [hw, mul_assoc]
+    · rw [squareMask_apply_of_notMem _ hq, mul_zero]
+      symm
+      apply Finset.sum_eq_zero
+      intro w _
+      have hw : ¬ planeWalkInSquare L q w := fun h => hq (planeWalkInSquare_start h)
+      simp [q] at hw ⊢
+      simp [hw]
 
-#print axioms squareCompression_pow_apply_of_interior
+/-- A walk from a site at depth at least its length stays in the square. -/
+theorem planeWalk_mem_square_of_interior {L k : ℕ} {p : Site}
+    (hp : p ∈ squareInterior L k) (w : PlaneWalk k) : planeWalkInSquare L p w := by
+  induction k generalizing p with
+  | zero => exact (planeWalkInSquare_nil L p w).mpr (squareInterior_subset hp)
+  | succ k ih =>
+    change Fin 8 × PlaneWalk k at w
+    refine (planeWalkInSquare_cons p w.1 w.2).2 ⟨squareInterior_subset hp, ih ?_ _⟩
+    apply squareInterior_move hp
+    · simp only [Prod.fst_add, add_sub_cancel_left]
+      generalize w.1 = i
+      fin_cases i <;> decide
+    · simp only [Prod.snd_add, add_sub_cancel_left]
+      generalize w.1 = i
+      fin_cases i <;> decide
 
+/-- The $(p,p)$ entry consists of the weighted words returning to $p$. -/
+theorem plane_pow_diagonal_closed_walks (α : ℝ) (t : Hoppings) (k : ℕ) (p : Site) :
+    ((hamiltonian α t)^k) (siteVector p) p =
+      ∑ w ∈ Finset.univ.filter (fun w : PlaneWalk k => planeWalkEndpoint p w = p),
+        planeWalkWeight α t p w := by
+  classical
+  rw [hamiltonian_pow_apply_weighted_walks, Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro w _
+  by_cases hw : planeWalkEndpoint p w = p <;> simp [siteVector, lp.single_apply, hw]
+
+/-- The $(p,p)$ entry after deleting boundary bonds contains the same closed
+walk contributions, but only when every visited vertex remains in the square. -/
+theorem squareCompression_pow_diagonal_closed_walks
+    (α : ℝ) (t : Hoppings) (L k : ℕ) (p : Site) (hp : p ∈ latticeSquare L) :
+    ((squareCompression L (hamiltonian α t))^k) (siteVector p) p =
+      ∑ w ∈ Finset.univ.filter (fun w : PlaneWalk k =>
+        planeWalkEndpoint p w = p ∧ planeWalkInSquare L p w), planeWalkWeight α t p w := by
+  classical
+  rw [squareCompression_pow_apply_surviving_walks α t L k _ p hp, Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro w _
+  by_cases he : planeWalkEndpoint p w = p <;> by_cases hw : planeWalkInSquare L p w <;>
+    simp [siteVector, lp.single_apply, he, hw]
+
+/-- Interior diagonal entries agree term by term: no closed walk starting
+here can meet an omitted bond in its allotted number of steps. -/
+theorem squareCompression_pow_diagonal_of_interior (α : ℝ) (t : Hoppings)
+    (L k : ℕ) (p : Site) (hp : p ∈ squareInterior L k) :
+    ((squareCompression L (hamiltonian α t))^k) (siteVector p) p =
+      ((hamiltonian α t)^k) (siteVector p) p := by
+  classical
+  rw [squareCompression_pow_diagonal_closed_walks α t L k p (squareInterior_subset hp),
+    plane_pow_diagonal_closed_walks]
+  simp_rw [planeWalk_mem_square_of_interior hp, and_true]
+
+end WeightedWalks
 
 /-- The diagonal of a plane power is constant, by its commutation with the
 opposite-field translation sending the origin to the specified site. -/
@@ -215,8 +349,9 @@ private theorem diagonal_pow_norm_le (A : PlaneOperator) (k : ℕ) (p : Site) :
       _ ≤ ‖A^(k+1)‖ * ‖siteVector p‖ := (A^(k+1)).le_opNorm _
       _ ≤ ‖A‖^(k+1) := by rw [hv, mul_one]; exact norm_pow_le' A (Nat.succ_pos k)
 
-/-- Explicit boundary estimate for the unnormalised diagonal sum of powers.
-This is the same-square moment bound in §2.1 before dividing by `L²`. -/
+/-- Boundary estimate for the unnormalised diagonal sum of powers on a finite square:
+only walks that start within `k` steps of the boundary can meet a removed bond (Appendix
+A.3). -/
 theorem square_power_diagonal_sum_bound (α : ℝ) (t : Hoppings) (L k : ℕ) :
     let H := hamiltonian α t
     let C := squareCompression L H
@@ -237,7 +372,7 @@ theorem square_power_diagonal_sum_bound (α : ℝ) (t : Hoppings) (L k : ℕ) :
     intro p hp hnp
     have hi : p ∈ I := by by_contra h; exact hnp (Finset.mem_sdiff.mpr ⟨hp,h⟩)
     change (C^k) (siteVector p) p - originTrace (H^k) = 0
-    rw [squareCompression_pow_apply_of_interior α t L k _ p (mem_squareInteriorSites.mp hi),
+    rw [squareCompression_pow_diagonal_of_interior α t L k p (mem_squareInteriorSites.mp hi),
       diagonal_plane_pow_eq_trace, sub_self]
   change ‖(∑ p ∈ S, (C^k) (siteVector p) p) - (L^2 : ℂ) * originTrace (H^k)‖ ≤ _
   rw [← hconst, ← Finset.sum_sub_distrib]
@@ -257,11 +392,8 @@ theorem square_power_diagonal_sum_bound (α : ℝ) (t : Hoppings) (L k : ℕ) :
         _ ≤ 2 * ‖H‖^k := by linarith
     _ = _ := by simp [S, I, H, card_squareBoundary, nsmul_eq_mul]
 
-#print axioms square_power_diagonal_sum_bound
-
-
-/-- Normalized square traces of powers converge to the magnetic site
-trace, as required before the test-function approximation in §2.1. -/
+/-- The normalised square traces of the powers `H^k` converge to the trace per site
+`τ(H^k)` (Appendix A.3). -/
 theorem tendsto_square_power_diagonal_average (α : ℝ) (t : Hoppings) (k : ℕ) :
     let H := hamiltonian α t
     Tendsto (fun L : ℕ =>
@@ -302,7 +434,5 @@ theorem tendsto_square_power_diagonal_average (α : ℝ) (t : Hoppings) (k : ℕ
   rw [hc]
   apply le_of_eq
   field_simp [hLr']
-
-#print axioms tendsto_square_power_diagonal_average
 
 end ExtendedHarper

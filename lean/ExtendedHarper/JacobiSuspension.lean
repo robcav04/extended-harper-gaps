@@ -1,5 +1,5 @@
-import ExtendedHarper.JacobiRealRow
 import Mathlib.Topology.Piecewise
+import ExtendedHarper.JacobiRealRow
 
 /-! The three specific interpolating matrices of DFZ (3.5), including
 their algebra at phases with a zero bond. -/
@@ -109,16 +109,4 @@ theorem jacobiDFZTransfer_recurrence (E b p₀ p₁ u v w : ℝ)
   fin_cases i <;> simp [jacobiDFZTransfer,Matrix.mulVec, dotProduct,Fin.sum_univ_two]
   linear_combination -h
 
-private def jacobiEndShearInverse (E b : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![0,1; -1,E-b]
-
-theorem jacobiAngleBond_upperTriangular (E b p₀ p₁ u : ℝ) :
-    jacobiAngleBond E b p₀ p₁ u * jacobiEndShearInverse E b =
-      !![(1-u)+u*p₀, (E-b)*(1-((1-u)+u*p₀)); 0, (1-u)+u*p₁] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [jacobiAngleBond,jacobiEndShearInverse,Matrix.mul_apply,Fin.sum_univ_two] <;> ring
-
-#print axioms jacobiSuspensionMatrix_continuous
-#print axioms jacobiSuspension_det_pos
-#print axioms jacobiAngleBond_upperTriangular
 end ExtendedHarper

@@ -133,6 +133,4 @@ theorem periodicJacobi_logdet_mean (q : ℕ) (hq : 0 < q) (r V : ℤ → ℝ) (z
     norm_inv,hnorm,inv_one,mul_one]
   rw [mul_assoc]
 
-#print axioms periodicJacobi_logdet_mean
-
 end ExtendedHarper

@@ -1,5 +1,5 @@
-import ExtendedHarper.AvalancheIteration
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import ExtendedHarper.AvalancheIteration
 
 /-! Numerical part of the scale induction: propagate the center
 (2L_{2N}-L_N), compose intermediate steps, and track the summable drift. -/
@@ -88,5 +88,4 @@ theorem avalanche_scale_center_limit {L : ℕ → ℝ} {l C r : ℝ} (N : ℕ �
   rw [div_eq_mul_inv,one_mul] at hh
   exact hh
 
-#print axioms avalanche_scale_center_limit
 end ExtendedHarper

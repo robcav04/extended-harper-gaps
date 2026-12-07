@@ -1,8 +1,8 @@
-import ExtendedHarper.JacobiOperator
 import Mathlib.Topology.Instances.AddCircle.DenseSubgroup
+import ExtendedHarper.JacobiOperator
 
-/-! The norm-continuous Jacobi family and its longitudinal covariance
-under rotation by (2π α), as used in §2.2. -/
+/-! The norm-continuous family of eastward Jacobi operators and its covariance under the
+rotation by `2πα` (§2.2). -/
 
 noncomputable section
 
@@ -158,7 +158,6 @@ theorem eastwardJacobiOperator_rotate (α : ℝ) (t : Hoppings) (φ : AddCircle 
     eastwardBond_rotate, eastwardSiteEnergy_rotate]
   rw [show j-1+m = j+m-1 by ring, show j+1+m = j+m+1 by ring]
 
-
 private theorem spectrum_family_rotate (α : ℝ) (J : AddCircle PhasePeriod → RowOperator)
     (hrot : ∀ φ m, J (φ + longitudinalRotation α m) * longitudinalShift m =
       longitudinalShift m * J φ) (φ : AddCircle PhasePeriod) (m : ℤ) :
@@ -223,10 +222,5 @@ theorem spectrum_eastwardJacobi_eq_of_irrational (α : ℝ) (hα : Irrational α
     spectrum ℂ (eastwardJacobiOperator α t φ) = spectrum ℂ (eastwardJacobiOperator α t ψ) :=
   spectrum_family_eq_of_irrational α hα _ (eastwardJacobiOperator_continuous α t)
     (eastwardJacobiOperator_rotate α t) φ ψ
-
-#print axioms spectrum_eastwardJacobi_eq_of_irrational
-
-#print axioms eastwardJacobiOperator_continuous
-#print axioms eastwardJacobiOperator_rotate
 
 end ExtendedHarper

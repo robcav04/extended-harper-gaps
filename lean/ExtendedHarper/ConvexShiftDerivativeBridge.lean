@@ -143,9 +143,9 @@ theorem jm_eventually_oneSidedDeriv_bound {P : Type*} {L : Filter P} {R : ℝ} (
       hclose (R/2) (by simp [A]),hclose R (by simp [A])] with p hp h₁ h₂ h₃ h₄
     exact fun _ hx => jm_oneSidedDeriv_bound hp hd hgap₁ hgap₂ h₁ h₂ h₃ h₄ hx
 
-/-- Continuity at the real circle via one-sided derivative bounds and
-successive approximation, as in JM (2.38)–(2.40). This is the mathematical
-bridge; continuity on nonzero shifts is a separate input. -/
+/-- Continuity at the real circle from one-sided derivative bounds and successive
+approximation, as in JM (2.38)–(2.40). Continuity at the nonzero shifts is a hypothesis
+here. -/
 theorem jm_tendsto_at_zero_of_convex_nonzeroShift_limits {P : Type*} {L : Filter P} {R : ℝ}
     (hR : 0 < R) {F : P → ℝ → ℝ} {f : ℝ → ℝ}
     (hF : ∀ᶠ p in L, ConvexOn ℝ (Icc (-R) R) (F p)) (hf : ConvexOn ℝ (Icc (-R) R) f)
@@ -180,7 +180,4 @@ theorem jm_tendsto_at_zero_of_convex_nonzeroShift_limits {P : Type*} {L : Filter
   rw [abs_of_pos ht] at hcmp
   linarith
 
-#print axioms jm_oneSidedDeriv_bound
-#print axioms jm_unshifted_compare
-#print axioms jm_tendsto_at_zero_of_convex_nonzeroShift_limits
 end ExtendedHarper

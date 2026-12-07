@@ -1,8 +1,8 @@
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Range
 import ExtendedHarper.Covariance
 import ExtendedHarper.GapRigidity
 import ExtendedHarper.MagneticTrace
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Range
 
 /-! A real continuous cutoff becomes the Fermi projection when its transition
 interval misses the spectrum, and its magnetic trace is the IDS there. -/
@@ -94,7 +94,6 @@ theorem integratedCount_eq_cutoff_trace (H : PlaneOperator) (hH : IsSelfAdjoint 
       · exact Filter.Eventually.of_forall (fun e => countCutoff_antitone E e (le_of_not_ge hnm))
   exact le_antisymm (ciInf_le ⟨_, Set.forall_mem_range.mpr hn⟩ n) (le_ciInf hn)
 
-
 local instance magneticClosed (α : ℝ) : IsClosed (magneticAlgebra α : Set PlaneOperator) :=
   (magneticPolynomials α).isClosed_topologicalClosure
 
@@ -119,7 +118,6 @@ theorem cutoff_trace_rigid (α : ℝ) {H K : PlaneOperator}
   rw [integratedCount_eq_cutoff_trace H hH E n hgH,
     integratedCount_eq_cutoff_trace K hK E n hgK]
   exact congrArg Complex.re h
-
 
 /-- At a nonspectral energy the same cutoff separates the spectrum throughout
 some operator-norm neighborhood. -/
@@ -193,7 +191,5 @@ theorem eventually_integratedCount_eq {X : Type*} {l : Filter X}
       (by simp [P₀])
   filter_upwards [hH.eventually hn, hs, hm, hd] with x hnx hsx hmx hdx
   exact cutoff_trace_rigid α hsx hs₀ hmx hm₀ hnx hn.self_of_nhds hdx
-
-#print axioms eventually_integratedCount_eq
 
 end ExtendedHarper

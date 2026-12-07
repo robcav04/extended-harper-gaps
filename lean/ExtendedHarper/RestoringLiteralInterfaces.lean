@@ -1,27 +1,14 @@
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import ExtendedHarper.GapEdges
 import ExtendedHarper.RestoringLayerStack
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 
-/-! Literal interfaces for the layer momentum and bounded components in §2. -/
+/-! The layer momentum and bounded components (§2.2). -/
 
 noncomputable section
 
 namespace ExtendedHarper
 
 open Set
-
-/-- Every restoring parameter in the paper's range is realized by a layer momentum
-in the stated interval. The identity is on layer characters. -/
-theorem restoringLayerStack_realizes (α C D x y s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) :
-    ∃ κ ∈ Icc (0 : ℝ) (Real.pi / 2), Real.cos κ = s ∧
-      ∀ (f : Plane) (j : ℤ),
-        restoringLayerStackApply α C D x y (fun i => stackLayerCharacter κ i • f) j =
-          stackLayerCharacter κ j • hamiltonian α (restoringHops C D x y s) f := by
-  have hcos := Real.cos_arccos (hs.1.trans' (by norm_num : (-1 : ℝ) ≤ 0)) hs.2
-  refine ⟨Real.arccos s, ⟨Real.arccos_nonneg s, Real.arccos_le_pi_div_two.mpr hs.1⟩,
-    hcos, ?_⟩
-  intro f j
-  simpa only [hcos] using restoringLayerStack_character α C D x y (Real.arccos s) f j
 
 /-- The endpoint-based gap predicate indeed identifies the entire connected component
 of the complement containing any energy between its endpoints. -/
@@ -79,23 +66,5 @@ theorem boundedResolventComponent_has_edges {H : PlaneOperator} (hH : IsSelfAdjo
     · exact hlz.not_ge (hlmax ⟨hz, hzE⟩)
     · exact hzr.not_ge (hrmin ⟨hz, hEz⟩)
   exact ⟨l, r, hg, ⟨hle, her⟩, hg.connectedComponentIn_eq_Ioo ⟨hle, her⟩⟩
-
-/-- The bounded connected component at energy `E` is exactly the open interval
-of the two IDS quantiles at the filling measured at `E`. -/
-theorem boundedResolventComponent_eq_quantiles (α : ℝ) (t : Hoppings) {E : ℝ}
-    (hE : E ∉ realSpectrum (hamiltonian α t))
-    (hlo : BddBelow (connectedComponentIn (realSpectrum (hamiltonian α t))ᶜ E))
-    (hhi : BddAbove (connectedComponentIn (realSpectrum (hamiltonian α t))ᶜ E)) :
-    let H := hamiltonian α t
-    let N := integratedCount H E
-    0 < N ∧ N < 1 ∧
-      connectedComponentIn (realSpectrum H)ᶜ E = Ioo (leftEdge H N) (rightEdge H N) := by
-  obtain ⟨l, r, hg, hEr, hcomp⟩ :=
-    boundedResolventComponent_has_edges (hamiltonian_selfAdjoint α t) hE hlo hhi
-  obtain ⟨hn₀, hn₁, hl, hr⟩ := boundedGap_eq_edges α t hg hEr.1 hEr.2
-  exact ⟨hn₀, hn₁, by rw [hcomp, hl, hr]⟩
-
-#print axioms restoringLayerStack_realizes
-#print axioms boundedResolventComponent_eq_quantiles
 
 end ExtendedHarper

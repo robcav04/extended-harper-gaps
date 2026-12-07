@@ -90,7 +90,4 @@ theorem rationalCharacteristic_norm_le_on_plane_spectrum (p : ℤ) (q : ℕ) (hq
   obtain ⟨θ₀,φ₀,hzero⟩ := (rationalPlane_spectrum_iff p q hq _ E).1 hE
   exact rationalCharacteristic_norm_le_on_block_zero p q hq hpq hC hD hx hy hs E θ φ θ₀ φ₀ hzero
 
-#print axioms rationalPlane_spectrum_iff
-#print axioms rationalCharacteristic_norm_le_on_plane_spectrum
-
 end ExtendedHarper

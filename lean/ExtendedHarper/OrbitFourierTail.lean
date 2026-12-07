@@ -88,8 +88,6 @@ theorem fourier_truncation_tail_bad_measure {f : PhaseCircle → ℂ} (hf : Cont
   exact (mul_meas_ge_le_integral_of_nonneg hnon hg (ε^2)).trans_eq
     (fourier_truncation_tail_integral hf S)
 
-#print axioms fourier_truncation_tail_bad_measure
-
 def frequencyWindow (K : ℕ) : Finset ℤ :=
   Finset.Icc (-(K : ℤ)) (K : ℤ)
 
@@ -187,8 +185,6 @@ theorem fourier_truncation_tail_bad_measure_of_decay {f : PhaseCircle → ℂ} (
   change (∑' m : ℤ, g m)/ε^2 ≤ _
   exact (div_le_div_of_nonneg_right hmain (sq_nonneg _)).trans_eq (by ring)
 
-#print axioms fourier_truncation_tail_bad_measure_of_decay
-
 theorem orbitFejer_bad_measure_from_lowModes {f : PhaseCircle → ℂ} (hf : Continuous f)
     (ω : PhaseCircle) {R K : ℕ} (hR : 0 < R) (hK : 0 < K) {C E B ε : ℝ}
     (hε : 0 < ε)
@@ -229,5 +225,4 @@ theorem orbitFejer_bad_measure_from_lowModes {f : PhaseCircle → ℂ} (hf : Con
       norm_add_le (f x-g x) (g x-t x),htB x]
   exact (measureReal_mono hsub).trans (fourier_truncation_tail_bad_measure_of_decay hg hK hε hgC)
 
-#print axioms orbitFejer_bad_measure_from_lowModes
 end ExtendedHarper

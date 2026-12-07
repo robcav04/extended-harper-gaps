@@ -1,9 +1,14 @@
-import ExtendedHarper.StandingWaveBracketing
+import Mathlib.Topology.LocallyConstant.Basic
+import ExtendedHarper.StandingWaveResolvent
+import ExtendedHarper.DiagonalSpectrum
 import ExtendedHarper.FiniteSquareLimit
-import ExtendedHarper.SmoothCutoff
+import ExtendedHarper.MovingFermiCount
 
-/-! Transporting the integrated count at the moving midpoint back to
-its continuous free-row value, using the two count comparisons. -/
+/-! Proposition 3.3, Step 5: the filling at the moving centre of the weak gap is the
+free filling. For positive strength the stability of the filling keeps it constant while
+the energy stays in the resolvent set; as `s → 0`, norm convergence of the Hamiltonians
+gives weak convergence of the site spectral probabilities through the continuous
+calculus. -/
 
 noncomputable section
 
@@ -11,6 +16,12 @@ namespace ExtendedHarper
 
 open Filter Topology Set
 
+/-- Step 5 of Proposition 3.3. Norm convergence `H_s → H_0` gives weak
+convergence of the site spectral probabilities through the continuous
+functional calculus: the site means of the continuous cutoffs `countCutoff`
+converge. For fixed energies `E₀ ± ρ` on either side of the limit energy,
+the filling at the moving energy lies between the fillings at these energies,
+and continuity of the limiting distribution at `E₀` identifies the limit. -/
 theorem integratedCount_tendsto_moving_of_free_continuous (α : ℝ)
     (t : ℝ → Hoppings) (e : ℝ → ℝ)
     (hH : ContinuousAt (fun s => hamiltonian α (t s)) 0)
@@ -18,30 +29,102 @@ theorem integratedCount_tendsto_moving_of_free_continuous (α : ℝ)
     (hF : ContinuousAt (integratedCount (hamiltonian α (t 0))) (e 0)) :
     Tendsto (fun s => integratedCount (hamiltonian α (t s)) (e s))
       (𝓝 0) (𝓝 (integratedCount (hamiltonian α (t 0)) (e 0))) := by
-  let F := integratedCount (hamiltonian α (t 0))
-  let D (s : ℝ) := ‖hamiltonian α (t s) - hamiltonian α (t 0)‖
-  have hD : ContinuousAt D 0 := (hH.sub continuousAt_const).norm
-  have hD₀ : D 0 = 0 := by simp [D]
-  have h₁ : Tendsto (fun s => F (e s-D s)) (𝓝 0) (𝓝 (F (e 0))) := by
-    have h := (he.sub hD).tendsto
-    change Tendsto (fun s => e s-D s) (𝓝 0) (𝓝 (e 0-D 0)) at h
-    rw [hD₀,sub_zero] at h
-    exact hF.tendsto.comp h
-  have h₂ : Tendsto (fun s => F (e s+D s)) (𝓝 0) (𝓝 (F (e 0))) := by
-    have h := (he.add hD).tendsto
-    change Tendsto (fun s => e s+D s) (𝓝 0) (𝓝 (e 0+D 0)) at h
-    rw [hD₀,add_zero] at h
-    exact hF.tendsto.comp h
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le h₁ h₂
-  · intro s
-    have h := integratedCount_le_norm_shift α (t 0) (t s) (e s-D s)
-    change F (e s-D s) ≤ _
-    rw [norm_sub_rev,show e s-D s+‖hamiltonian α (t s)-hamiltonian α (t 0)‖ = e s by
-      change e s-D s+D s = e s
-      ring] at h
-    exact h
-  · intro s
-    exact integratedCount_le_norm_shift α (t s) (t 0) (e s)
+  let H := fun s => hamiltonian α (t s)
+  have hsa (s : ℝ) : IsSelfAdjoint (H s) := hamiltonian_selfAdjoint α (t s)
+  let F := integratedCount (H 0)
+  let E₀ := e 0
+  -- the site mean of a continuous cutoff of `H s`
+  let T (s E : ℝ) (k : ℕ) : ℝ := (inner ℂ origin (cfc (countCutoff E k) (H s) origin)).re
+  have hTint (s E : ℝ) (k : ℕ) :
+      T s E k = ∫ x, countCutoff E k x ∂siteEnergyMeasure (H s) (hsa s) :=
+    (integral_siteEnergyMeasure_continuous (H s) (hsa s) _ (continuous_countCutoff E k)).symm
+  -- weak convergence, tested on one cutoff
+  have hT (E : ℝ) (k : ℕ) : Tendsto (fun s => T s E k) (𝓝 0) (𝓝 (T 0 E k)) := by
+    have hc := tendsto_cutoff hH (Eventually.of_forall hsa) (hsa 0) E k
+    have hm : Continuous (fun A : PlaneOperator => (inner ℂ origin (A origin)).re) :=
+      Complex.continuous_re.comp (continuous_const.inner
+        (ContinuousLinearMap.apply ℂ Plane origin).continuous)
+    exact (hm.tendsto _).comp hc
+  -- the filling is at most each cutoff mean
+  have hle (s E : ℝ) (k : ℕ) : integratedCount (H s) E ≤ T s E k := by
+    unfold integratedCount
+    refine ciInf_le ⟨0, ?_⟩ k
+    rintro _ ⟨j, rfl⟩
+    change 0 ≤ T s E j
+    rw [hTint]
+    exact MeasureTheory.integral_nonneg fun x => countCutoff_nonneg E j x
+  -- a cutoff mean is at most the filling one cutoff width further up
+  have hge (s E : ℝ) (k : ℕ) : T s E k ≤ integratedCount (H s) (E + 1/((k : ℝ)+1)) := by
+    rw [hTint, integratedCount_eq_siteCDF (H s) (hsa s)]
+    let ν := siteEnergyMeasure (H s) (hsa s)
+    have hind : ∫ x, (Set.Iic (E + 1/((k : ℝ)+1))).indicator (fun _ => (1 : ℝ)) x ∂ν =
+        ν.real (Set.Iic (E + 1/((k : ℝ)+1))) := by
+      rw [MeasureTheory.integral_indicator measurableSet_Iic]
+      simp [MeasureTheory.Measure.real_def]
+    rw [← hind]
+    apply MeasureTheory.integral_mono_of_nonneg
+    · exact Filter.Eventually.of_forall fun x => countCutoff_nonneg E k x
+    · exact (MeasureTheory.integrable_const (1 : ℝ)).indicator measurableSet_Iic
+    · refine Filter.Eventually.of_forall fun x => ?_
+      by_cases hx : x ∈ Set.Iic (E + 1/((k : ℝ)+1))
+      · rw [Set.indicator_of_mem hx]
+        exact countCutoff_le_one E k x
+      · rw [Set.indicator_of_notMem hx]
+        have hk : (0 : ℝ) < (k : ℝ)+1 := by positivity
+        have hx' : E + 1/((k : ℝ)+1) < x := lt_of_not_ge hx
+        rw [countCutoff_eq_zero_of_mul_ge_one]
+        have h1 : 1/((k : ℝ)+1) < x - E := by linarith
+        have h2 := (div_lt_iff₀ hk).mp h1
+        nlinarith
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  obtain ⟨δ, hδ, hcont⟩ := Metric.continuousAt_iff.mp hF (ε/2) (half_pos hε)
+  obtain ⟨k, hk⟩ := exists_nat_gt (3/δ)
+  let ρ : ℝ := 1/((k : ℝ)+1)
+  have hρ : 0 < ρ := by positivity
+  have hρδ : 2*ρ < δ := by
+    have hk1 : (0 : ℝ) < (k : ℝ)+1 := by positivity
+    have : 3 < δ*((k : ℝ)+1) := by
+      have h3 := (div_lt_iff₀ hδ).mp hk
+      nlinarith
+    change 2*(1/((k : ℝ)+1)) < δ
+    rw [show 2*(1/((k : ℝ)+1)) = 2/((k : ℝ)+1) by ring, div_lt_iff₀ hk1]
+    linarith
+  have hup : |F (E₀+2*ρ) - F E₀| < ε/2 := by
+    apply hcont
+    rw [Real.dist_eq, show E₀+2*ρ-E₀ = 2*ρ by ring, abs_of_pos (by positivity)]
+    exact hρδ
+  have hdown : |F (E₀-2*ρ) - F E₀| < ε/2 := by
+    apply hcont
+    rw [Real.dist_eq, show E₀-2*ρ-E₀ = -(2*ρ) by ring, abs_neg, abs_of_pos (by positivity)]
+    exact hρδ
+  have hT0up : T 0 (E₀+ρ) k ≤ F (E₀+2*ρ) := by
+    have h := hge 0 (E₀+ρ) k
+    rwa [show E₀+ρ+1/((k : ℝ)+1) = E₀+2*ρ by dsimp [ρ]; ring] at h
+  have hT0down : F (E₀-2*ρ) ≤ T 0 (E₀-2*ρ) k := hle 0 (E₀-2*ρ) k
+  have hU := (hT (E₀+ρ) k).eventually (Iio_mem_nhds (show T 0 (E₀+ρ) k < F E₀ + ε by
+    have := (abs_lt.mp hup).2
+    linarith))
+  have hL := (hT (E₀-2*ρ) k).eventually (Ioi_mem_nhds (show F E₀ - ε < T 0 (E₀-2*ρ) k by
+    have := (abs_lt.mp hdown).1
+    linarith))
+  have heU := he.eventually (Iio_mem_nhds (show e 0 < E₀ + ρ by linarith))
+  have heL := he.eventually (Ioi_mem_nhds (show E₀ - ρ < e 0 by linarith))
+  filter_upwards [hU, hL, heU, heL] with s hsU hsL hesU hesL
+  have hmono := integratedCount_mono (H s) (hsa s)
+  have h₁ : integratedCount (H s) (e s) ≤ T s (E₀+ρ) k :=
+    (hmono (le_of_lt hesU)).trans (hle s (E₀+ρ) k)
+  have h₂ : T s (E₀-2*ρ) k ≤ integratedCount (H s) (e s) := by
+    have h := hge s (E₀-2*ρ) k
+    rw [show E₀-2*ρ+1/((k : ℝ)+1) = E₀-ρ by dsimp [ρ]; ring] at h
+    exact h.trans (hmono (le_of_lt hesL))
+  rw [Real.dist_eq, abs_lt]
+  change integratedCount (H s) (e s) - F E₀ > -ε ∧ integratedCount (H s) (e s) - F E₀ < ε
+  constructor
+  · have := lt_of_lt_of_le hsL h₂
+    linarith
+  · have := lt_of_le_of_lt h₁ hsU
+    linarith
 
 theorem restoringHamiltonian_continuous (α C D x y : ℝ) :
     Continuous (fun s : ℝ => hamiltonian α (restoringHops C D x y s)) := by
@@ -75,10 +158,10 @@ theorem restoring_count_eq_free_count (α C D x y : ℝ)
   have heI : Continuous (fun s : I => e s.val) := continuous_iff_continuousAt.mpr fun s =>
     ((hε' (hI s)).2).comp continuous_subtype_val.continuousAt
   have hconst (s : I) : F s.val = F M.val := by
-    apply integratedCount_eq_along_resolvent_path α (hH.comp continuous_subtype_val) heI
+    apply integratedCount_eq_along_resolvent_path_kato α (hH.comp continuous_subtype_val) heI
       (fun z => hamiltonian_selfAdjoint α _) (fun z => hamiltonian_mem_magneticAlgebra α _) ?_ s M
     intro z
-    change e z.val ∉ realSpectrum (hamiltonian α (restoringHops C D x y z.val))
+    change e z.val ∉ realSpectrum (H z.val)
     rw [realSpectrum_eq_real_algebraSpectrum _ (hamiltonian_selfAdjoint α _)]
     exact (hε' (hI z)).1 z.property.1
   have hF_M : F M.val = F 0 := by
@@ -97,65 +180,5 @@ theorem restoring_count_eq_free_count (α C D x y : ℝ)
   have hh : ∀ᶠ s : ℝ in 𝓝 0, s < ε := Iio_mem_nhds hε
   filter_upwards [hh] with s hs hpos
   exact (hconst ⟨s,hpos,hs⟩).trans hF_M
-
-#print axioms integratedCount_tendsto_moving_of_free_continuous
-#print axioms restoring_count_eq_free_count
-
-/-- Once the free-chain count has been computed, the quantified
-width for the actual spectral gap identifies the quantile edges
-at that exact filling. -/
-theorem weak_restoring_width_at_free_filling (α : ℝ) (hα : Irrational α) (n m : ℤ)
-    (hh : 0 < m.natAbs) (C D x y : ℝ) (hC : 0 < C)
-    (hN₀ : 0 < (n : ℝ)+(m : ℝ)*α) (hN₁ : (n : ℝ)+(m : ℝ)*α < 1)
-    (hA : (forwardAmplitudeAtEnergy (Real.pi*α) (1-n) m.natAbs C D x y
-      (rowFreeEnergy (Real.pi*α) (1-n) m.natAbs C 0)).re ≠ 0)
-    (hF : ContinuousAt (integratedCount (hamiltonian α (restoringHops C D x y 0)))
-      (rowFreeEnergy (Real.pi*α) (1-n) m.natAbs C 0)) :
-    let E₀ := rowFreeEnergy (Real.pi*α) (1-n) m.natAbs C 0
-    let A := (forwardAmplitudeAtEnergy (Real.pi*α) (1-n) m.natAbs C D x y E₀).re
-    let N := integratedCount (hamiltonian α (restoringHops C D x y 0)) E₀
-    ∃ B : ℝ, 0 ≤ B ∧ ∀ᶠ s in 𝓝 (0:ℝ), 0 < s →
-      let H := hamiltonian α (restoringHops C D x y s)
-      leftEdge H N < rightEdge H N ∧
-        |(rightEdge H N-leftEdge H N)-2*|A| *s^m.natAbs| ≤ B*s^(m.natAbs+2) := by
-  dsimp only
-  let E₀ := rowFreeEnergy (Real.pi*α) (1-n) m.natAbs C 0
-  let N := integratedCount (hamiltonian α (restoringHops C D x y 0)) E₀
-  obtain ⟨Ef,Eg,hf₀,hg₀,hfAn,hgAn,_,_,B,hB,hGap⟩ :=
-    weak_restoring_gap_width α hα n m hh C D x y hC hN₀ hN₁ hA
-  let e (s : ℝ) := (Ef s+Eg s)/2
-  have he₀ : e 0 = E₀ := by dsimp [e]; rw [hf₀,hg₀]; ring
-  have he : ContinuousAt e 0 := (hfAn.continuousAt.add hgAn.continuousAt).div_const 2
-  have heNear : ∀ᶠ s in 𝓝 (0:ℝ), ContinuousAt e s := by
-    filter_upwards [hfAn.eventually_continuousAt,hgAn.eventually_continuousAt] with s hs ht
-    exact (hs.add ht).div_const 2
-  have hhGap : ∀ᶠ s in 𝓝 (0:ℝ), 0 < s →
-      e s ∉ spectrum ℝ (hamiltonian α (restoringHops C D x y s)) := by
-    filter_upwards [hGap] with s hs hpos
-    obtain ⟨l,r,_,_,hl,hr,hNo,_⟩ := hs hpos
-    exact hNo (e s) ⟨hl,hr⟩
-  have hF' : ContinuousAt (integratedCount (hamiltonian α (restoringHops C D x y 0))) (e 0) :=
-    he₀.symm ▸ hF
-  have hc := restoring_count_eq_free_count α C D x y e he heNear hhGap hF'
-  refine ⟨B,hB,?_⟩
-  filter_upwards [hc,hGap] with s hcs hgs hs
-  let t := restoringHops C D x y s
-  let H := hamiltonian α t
-  have hcount : integratedCount H (e s) = N := by simpa only [he₀,N] using hcs hs
-  obtain ⟨l,r,hl,hr,hle,hre,hNo,hW⟩ := hgs hs
-  have hBounded : BoundedGap H l r := by
-    refine ⟨hle.trans hre,?_,?_,?_⟩
-    · rwa [realSpectrum_eq_real_algebraSpectrum _ (hamiltonian_selfAdjoint α t)]
-    · rwa [realSpectrum_eq_real_algebraSpectrum _ (hamiltonian_selfAdjoint α t)]
-    · intro z h₁ h₂
-      rw [realSpectrum_eq_real_algebraSpectrum _ (hamiltonian_selfAdjoint α t)]
-      exact hNo z ⟨h₁,h₂⟩
-  obtain ⟨_,_,hL,hR⟩ := boundedGap_eq_edges α t hBounded hle hre
-  rw [show integratedCount (hamiltonian α t) ((Ef s+Eg s)/2) = N from hcount] at hL hR
-  change leftEdge H N < rightEdge H N ∧ _
-  rw [← hL,← hR]
-  exact ⟨hle.trans hre,hW⟩
-
-#print axioms weak_restoring_width_at_free_filling
 
 end ExtendedHarper

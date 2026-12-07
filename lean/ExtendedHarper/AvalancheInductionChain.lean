@@ -90,5 +90,4 @@ theorem avalanche_induction_chain {L : ℕ → ℝ} {l κ δ r : ℝ} {q₀ N₀
   have hst (i : ℕ) : AvalancheScaleBridge L (N i) (N (i+1)) (δ*r^i) := (hnext i (curr i)).choose_spec
   exact hfail.not_ge (avalanche_scale_center_limit N hNtop hl hδ hr hr₁ hst)
 
-#print axioms avalanche_induction_chain
 end ExtendedHarper

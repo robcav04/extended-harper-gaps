@@ -1,7 +1,7 @@
 import ExtendedHarper.TransverseHops
 
-/-! Ordinary eastward Jacobi rows in §2.2, with the actual signed axial
-and diagonal hoppings. -/
+/-! The eastward Jacobi operators of §2.2, with the signed axial and diagonal hoppings.
+-/
 
 noncomputable section
 
@@ -140,7 +140,5 @@ theorem transverse_jacobi_row (α : ℝ) (t : Hoppings) (f : Plane) (j : ℤ) :
     simpa only [Complex.ofReal_mul, Complex.ofReal_ofNat] using Complex.add_conj q
   linear_combination ((t.north : ℂ) * (transverseFourier f j) φ) *
     hreal (eastwardWeight α j (0,1) φ)
-
-#print axioms transverse_jacobi_row
 
 end ExtendedHarper

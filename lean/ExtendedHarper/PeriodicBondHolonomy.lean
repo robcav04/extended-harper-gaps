@@ -109,6 +109,4 @@ theorem complexJacobiTwist_det_eq_real (q : ℕ) (hq : 0 < q) (β : ℤ → ℂ)
   change (z • 1-P).det = (z • 1-R).det
   exact mul_left_cancel₀ hD (ht.trans (mul_comm _ _))
 
-#print axioms complexJacobiTwist_det_eq_real
-
 end ExtendedHarper

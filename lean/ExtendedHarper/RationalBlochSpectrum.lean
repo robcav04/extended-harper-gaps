@@ -1,7 +1,7 @@
 import ExtendedHarper.RationalBlochMatrix
 import ExtendedHarper.DirectIntegralSpectrum
 
-/-! The spectrum of the actual periodic row is the union of its finite
+/-! The spectrum of the periodic row is the union of its finite
 Bloch spectra. Use the same compact-family inverse and localized trial
 arguments as for the transverse direct integral. -/
 
@@ -34,10 +34,6 @@ private theorem euclidean_enorm_sq {q : ℕ} (z : EuclideanSpace ℂ (Fin q)) :
 private def asFibreOperator {q : ℕ} (M : Matrix (Fin q) (Fin q) ℂ) :
     EuclideanSpace ℂ (Fin q) →L[ℂ] EuclideanSpace ℂ (Fin q) :=
   (Matrix.toEuclideanCLM (n := Fin q) (𝕜 := ℂ)) M
-
-private theorem asFibreOperator_apply {q : ℕ} (M : Matrix (Fin q) (Fin q) ℂ)
-    (z : EuclideanSpace ℂ (Fin q)) (j : Fin q) :
-    asFibreOperator M z j = (M *ᵥ ofLp z) j := rfl
 
 private theorem asFibreOperator_continuous {q : ℕ} : Continuous (@asFibreOperator q) :=
   (Matrix.toEuclideanCLM (n := Fin q) (𝕜 := ℂ)).toAlgEquiv.toLinearMap.continuous_of_finiteDimensional
@@ -197,8 +193,5 @@ theorem not_isUnit_of_bloch_det_zero {q : ℕ} {hq : 0 < q} {A : RowOperator}
   dsimp [ε] at hle
   rw [← div_eq_mul_inv,le_div_iff₀ (by positivity),one_mul] at hle
   linarith [norm_nonneg (Ring.inverse A)]
-
-#print axioms isUnit_of_bloch_det_nonzero
-#print axioms not_isUnit_of_bloch_det_zero
 
 end ExtendedHarper

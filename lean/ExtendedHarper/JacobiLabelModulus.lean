@@ -111,6 +111,4 @@ theorem eastwardModulusRow_continuous (α : ℝ) (t : Hoppings) :
   rw [dist_eq_norm,dist_eq_norm]
   exact eastwardModulusRow_norm_sub_le α t ψ φ
 
-#print axioms eastwardModulusRow_spectrum
-#print axioms eastwardModulusRow_continuous
 end ExtendedHarper

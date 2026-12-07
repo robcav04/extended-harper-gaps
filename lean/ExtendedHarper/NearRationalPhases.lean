@@ -1,5 +1,5 @@
-import ExtendedHarper.RotationSmallDivisors
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+import ExtendedHarper.RotationSmallDivisors
 
 /-! Geometric part of the near-rational good phase argument. Instead of
 enumerating intervals, remove balls about all possible sign changes. -/
@@ -91,7 +91,4 @@ theorem nearRational_chain_of_endpoints {ι : Type*}
     exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hm (Nat.cast_nonneg _))
       (abs_nonneg _)).trans hδ
 
-#print axioms phaseEndpointBalls_measure
-#print axioms nonneg_along_short_phase_shift
-#print axioms nearRational_chain_of_endpoints
 end ExtendedHarper

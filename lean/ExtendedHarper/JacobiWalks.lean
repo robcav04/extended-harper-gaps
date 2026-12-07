@@ -1,8 +1,7 @@
 import ExtendedHarper.JacobiPhase
 
-/-! The closed-walk bond argument of §2.2. The two directed crossing
-counts of a bond have difference equal to the change of half-line
-indicator. No division by bonds is used. -/
+/-! The closed-walk argument for the bonds in §2.2. The two directed crossing counts of
+a bond differ by the change of the half-line indicator. No division by bonds is used. -/
 
 noncomputable section
 
@@ -146,9 +145,5 @@ theorem pow_origin_swap (A A' : RowOperator) (β β' V : ℤ → ℂ)
     rw [hz, mul_zero, mul_zero]
 
 end RowStep
-
-#print axioms RowStep.closed_crossings
-#print axioms RowStep.closed_weight_swap
-#print axioms RowStep.pow_origin_swap
 
 end ExtendedHarper

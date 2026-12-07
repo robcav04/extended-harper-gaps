@@ -1,8 +1,8 @@
-import ExtendedHarper.AnalyticDetSquareRoot
 import Mathlib.Analysis.Fourier.AddCircle
 import Mathlib.Analysis.Complex.Convex
 import Mathlib.Analysis.SpecialFunctions.Integrability.Log
 import Mathlib.Topology.Compactness.Compact
+import ExtendedHarper.AnalyticDetSquareRoot
 
 /-! Isolated zeros, zero-free displaced circles and integrable determinant
 logarithms for periodic holomorphic functions (the analytic inputs to
@@ -185,8 +185,4 @@ theorem analyticDet_ne_zero_punctured_strip
     exact hdist.trans_le (min_le_left _ _))
   exact hout hin
 
-#print axioms analyticDet_finite_zeros_on_compact
-#print axioms analyticDet_integrable_log_norm_addCircle
-#print axioms analyticDet_ae_ne_zero_addCircle
-#print axioms analyticDet_ne_zero_punctured_strip
 end ExtendedHarper

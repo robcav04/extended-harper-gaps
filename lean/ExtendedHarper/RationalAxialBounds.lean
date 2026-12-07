@@ -68,7 +68,4 @@ theorem windingCoefficient_south_bound (p : ℤ) (q : ℕ) (hq : 0 < q)
     (Finset.mem_Icc.mpr (by omega)) (Finset.mem_Icc.mpr (by omega)),norm_star,neg_neg,neg_zero]
   exact windingCoefficient_north_bound p q hq hpq hC hD hy hs E
 
-#print axioms windingCoefficient_west_bound
-#print axioms windingCoefficient_south_bound
-
 end ExtendedHarper

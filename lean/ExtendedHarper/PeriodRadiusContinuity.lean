@@ -1,5 +1,5 @@
-import ExtendedHarper.PeriodicJacobiJensen
 import Mathlib.Analysis.InnerProductSpace.Basic
+import ExtendedHarper.PeriodicJacobiJensen
 
 /-! A continuous expression for the period spectral radius when the
 determinant is the square of the nonnegative bond product. The
@@ -76,5 +76,4 @@ theorem periodRadiusFromTrace_eq (M : TransferMatrix) {a : ℝ} (ha : 0 < a)
   rw [hr']
   ring
 
-#print axioms periodRadiusFromTrace_eq
 end ExtendedHarper

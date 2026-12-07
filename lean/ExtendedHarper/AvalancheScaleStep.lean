@@ -125,8 +125,6 @@ private theorem avalancheDefect_abs_le (A : JacobiCocycle) (ω : AddCircle Phase
   change _ ≤ 4*((m : ℝ)+1)*(N : ℝ)*L
   nlinarith only [hn]
 
-#print axioms avalancheDefect_abs_le
-
 /-- The good-phase hypotheses of the short-chain estimate follow from
 the finite-scale deviation bounds at the two base scales. -/
 theorem avalanche_good_bounds {A : JacobiCocycle} {ω : AddCircle PhasePeriod}
@@ -326,6 +324,4 @@ theorem finiteGrowth_short_scale_step (A : JacobiCocycle) (ω : AddCircle PhaseP
   exact finiteGrowth_scale_step_of_badSet A ω hc hK hdet hA hN hm (by norm_num) (Real.exp_pos _)
     hbad hmeasure hgood
 
-#print axioms avalanche_good_phase
-#print axioms finiteGrowth_short_scale_step
 end ExtendedHarper

@@ -1,8 +1,8 @@
 import ExtendedHarper.AvalancheScaleStep
 import ExtendedHarper.AvalancheTripleBlocks
 
-/-! Long scale step assuming a single good phase set along the chain.
-The near-rational argument still has to supply such a set. -/
+/-! Long scale step assuming a single good phase set along the chain; the near-rational
+argument supplies such a set. -/
 
 noncomputable section
 namespace ExtendedHarper
@@ -82,6 +82,4 @@ theorem finiteGrowth_long_scale_step (A : JacobiCocycle) (ω : AddCircle PhasePe
     hbad hmeasure (fun φ hφ => avalanche_long_good_phase hκ hN hm ht hlen hdet hpos hflat hmass
       φ (hg φ hφ) (hg2 φ hφ))
 
-#print axioms avalanche_long_good_phase
-#print axioms finiteGrowth_long_scale_step
 end ExtendedHarper

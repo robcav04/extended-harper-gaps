@@ -1,10 +1,9 @@
-import ExtendedHarper.Operator
 import Mathlib.Analysis.Normed.Algebra.Spectrum
+import ExtendedHarper.Operator
 
-/-! Manuscript Lemma 6.1 (paper.tex 550–558). If the even response to
-a central force were zero at the source, negate the entire left half.
-Nearest-neighbor range leaves the equations away from zero unchanged,
-and odd reflection makes the remaining force at zero vanish. -/
+/-! Lemma 6.1. If the even response to a central force vanished at the source, negate
+the entire left half: by the nearest-neighbour range the equations away from zero are
+unchanged, and the odd reflection makes the remaining force at zero vanish. -/
 
 noncomputable section
 
@@ -59,9 +58,8 @@ this tridiagonal pointwise action. The coefficients may vanish. -/
 def IsNearestNeighbor (T : RowOperator) : Prop :=
   ∃ a b c : ℤ → ℂ, ∀ f j, T f j = a j*f (j-1)+b j*f j+c j*f (j+1)
 
-/-- At a resolvent energy, the unique solution of the force equation has
-nonzero central response. The proof uses precisely the manuscript's
-left-half sign change. -/
+/-- At a resolvent energy, the unique solution of the force equation has nonzero central
+response; the proof negates the left half (Lemma 6.1). -/
 theorem central_response_ne_zero (T : RowOperator) (hT : Function.Injective T)
     (hcomm : ∀ f, T (rowReflect f) = rowReflect (T f)) (hnear : IsNearestNeighbor T)
     (f : Row) (hf : T f = rowOrigin) : f 0 ≠ 0 := by
@@ -122,11 +120,8 @@ theorem central_response_ne_zero (T : RowOperator) (hT : Function.Injective T)
   change rowOrigin 0 = 0 at hh
   simp [rowOrigin] at hh
 
-#print axioms central_response_ne_zero
-
-
-/-- Lemma 6.1 at the printed resolvent (indeed the nonvanishing argument
-works also at complex resolvent energies). -/
+/-- Lemma 6.1 at a real resolvent energy (the argument works also at complex resolvent
+energies). -/
 theorem mirror_resolvent_at_origin_ne_zero (J : RowOperator)
     (hnear : IsNearestNeighbor J) (hcomm : ∀ f, J (rowReflect f) = rowReflect (J f))
     (z : ℂ) (hz : z ∉ spectrum ℂ J) :
@@ -164,7 +159,5 @@ theorem mirror_resolvent_at_origin_ne_zero (J : RowOperator)
   change inner ℂ (lp.single 2 (0 : ℤ) (1 : ℂ)) (resolvent J z rowOrigin) ≠ 0
   rw [lp.inner_single_left]
   simpa [RCLike.inner_apply] using hn
-
-#print axioms mirror_resolvent_at_origin_ne_zero
 
 end ExtendedHarper

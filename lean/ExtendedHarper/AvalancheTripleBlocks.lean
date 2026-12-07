@@ -1,5 +1,5 @@
-import ExtendedHarper.AvalanchePrinciple
 import Mathlib.Analysis.Complex.ExponentialBounds
+import ExtendedHarper.AvalanchePrinciple
 
 /-! The long-chain extension in the near-rational step, by grouping
 consecutive triples as in the Bourgain–Jitomirskaya argument. -/
@@ -145,12 +145,9 @@ theorem avalanche_short_segment_error (A : ℕ → M₂) (hd : ∀ k, ‖(A k).d
   rw [avalancheError_eq_shortExpr A k m hm]
   exact avalanche_short_chain B (fun j => hd _) m hm hμ hA hp
 
-#print axioms avalanche_short_segment_error
-
 def AvalancheGood (A : ℕ → M₂) (k n : ℕ) (μ : ℝ) : Prop :=
   (∀ j < n, μ ≤ ‖A (k+j)‖) ∧
   (∀ j, j+1 < n → avalancheLogLoss A (k+j) ≤ Real.log μ/2)
-
 
 private theorem avalancheGood_segment {A : ℕ → M₂} {k n u v : ℕ} {μ : ℝ}
     (h : AvalancheGood A k n μ) (huv : u+v ≤ n) : AvalancheGood A (k+u) v μ := by
@@ -241,8 +238,6 @@ private theorem avalancheTriples_good {A : ℕ → M₂} (hd : ∀ k, ‖(A k).d
     have hl := hS.2 2 (by decide)
     linarith only [e₁,e₂,e₃,hl,h264,log_four_ge_one,
       show 66/μ+66/μ+132/μ = 264/μ by ring]
-
-#print axioms avalancheTriples_good
 
 private theorem avalancheTriples_weight_step (A : ℕ → M₂) (k n : ℕ) :
     (avalancheWeight (avalancheTriples A) k (n+2) - avalancheWeight A (3*k) (3*(n+2))) =
@@ -350,5 +345,4 @@ theorem avalanche_long_triple_error (A : ℕ → M₂) (hd : ∀ k, ‖(A k).det
     apply div_le_div_of_nonneg_right _ (by linarith)
     nlinarith only [hn]
 
-#print axioms avalanche_long_triple_error
 end ExtendedHarper

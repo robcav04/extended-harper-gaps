@@ -144,7 +144,4 @@ theorem jacobiCocycleLogMean_div_bddBelow (A : JacobiCocycle) (ω : AddCircle Ph
   change (n : ℝ)*d ≤ Real.log 2+2*jacobiCocycleLogMean A ω n at hh
   nlinarith [mul_nonneg (sub_nonneg.mpr h1) (Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 2))]
 
-#print axioms jacobiCocycleProduct_log_det_mean
-#print axioms jacobiCocycleLogMean_div_bddBelow
-
 end ExtendedHarper

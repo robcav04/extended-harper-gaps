@@ -1,7 +1,7 @@
 import ExtendedHarper.Statement
 
-/-! Restoring coordinates of Proposition 2.1 and strict interior
-approximation of §6.2, in the normalization of the manuscript. -/
+/-! The restoring coordinates of Proposition 2.1 and the interior approximation used in
+§6.2. -/
 
 noncomputable section
 
@@ -63,30 +63,6 @@ theorem restoringC_pos (t : Hoppings)
   · have hcs : t.southeast = 0 := by linarith
     simp [ha', hb', hcs, hds] at hn
 
-/-- Strictly move inside all path constraints by (x,y,D) ↦ (rx,ry,r²D),
-as in the first step of the manuscript's closing argument. -/
-theorem scaled_restoring_interior {C D x y r : ℝ} (hC : 0 < C)
-    (hD : |D| ≤ C) (hx : |x| ≤ C+D) (hy : |y| ≤ C+D) (hr : 0 < r) (hr1 : r < 1) :
-    |r^2*D| < C ∧ |r*x| < C+r^2*D ∧ |r*y| < C+r^2*D := by
-  have hr2 : r^2 < 1 := by nlinarith [mul_pos hr (sub_pos.mpr hr1)]
-  have hcd : 0 < C-r*D := by
-    have h := mul_le_mul_of_nonneg_left (le_trans (le_abs_self D) hD) hr.le
-    nlinarith [mul_pos (sub_pos.mpr hr1) hC]
-  have hstrict : r*(C+D) < C+r^2*D := by
-    nlinarith only [mul_pos (sub_pos.mpr hr1) hcd]
-  refine ⟨?_, ?_, ?_⟩
-  · rw [abs_mul, abs_of_nonneg (sq_nonneg r)]
-    exact (mul_le_mul_of_nonneg_left hD (sq_nonneg r)).trans_lt
-      (by simpa using mul_lt_mul_of_pos_right hr2 hC)
-  · rw [abs_mul, abs_of_pos hr]
-    exact (mul_le_mul_of_nonneg_left hx hr.le).trans_lt hstrict
-  · rw [abs_mul, abs_of_pos hr]
-    exact (mul_le_mul_of_nonneg_left hy hr.le).trans_lt hstrict
-
-#print axioms restoringC_pos
-#print axioms scaled_restoring_interior
-
-
 private theorem real_root_le_C {C D X u v : ℝ} (hC : 0 < C) (hD : |D| ≤ C)
     (hX : |X| ≤ C+D) (hs : u+v = X) (hp : u*v = C*D) : u ≤ C := by
   by_contra! hu
@@ -111,8 +87,8 @@ private theorem real_root_abs_le_C {C D X u v : ℝ} (hC : 0 < C) (hD : |D| ≤ 
     hC hD (by simpa only [abs_neg] using hX) (by linarith only [hs]) (by simpa using hp)
   linarith only [hn]
 
-/-- Equation (2.5), including complex conjugate roots. The proof treats the
-real roots by evaluating their polynomial at the endpoints, as in the paper. -/
+/-- The root-modulus bound (2.4), including complex conjugate roots. For real roots,
+evaluate the quadratic at the endpoints. -/
 theorem restoring_root_norm_le {C D X : ℝ} {u v : ℂ} (hC : 0 < C) (hD : |D| ≤ C)
     (hX : |X| ≤ C+D) (hs : u+v = (X : ℂ)) (hp : u*v = (C*D : ℝ)) :
     ‖u‖ ≤ C ∧ ‖v‖ ≤ C := by
@@ -145,7 +121,5 @@ theorem restoring_root_norm_le {C D X : ℝ} {u v : ℂ} (hC : 0 < C) (hD : |D| 
       have hh := mul_le_mul_of_nonneg_left hD hC.le
       nlinarith [norm_nonneg u]
     exact ⟨hc, hn.trans_le hc⟩
-
-#print axioms restoring_root_norm_le
 
 end ExtendedHarper

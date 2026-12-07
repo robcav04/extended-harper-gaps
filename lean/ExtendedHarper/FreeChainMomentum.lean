@@ -1,6 +1,6 @@
-import ExtendedHarper.StandingWaveFilling
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import ExtendedHarper.StandingWaveFilling
 
 /-! Uniform free-chain momentum on [-π,π] and its exact count. -/
 
@@ -84,9 +84,6 @@ theorem freeEnergyMeasure_count_continuous (C k : ℝ) (hC : 0 < C)
     field_simp [hC.ne']
   rw [← freeEnergyMeasure_count C _ hC hangle (Real.arccos_le_pi _),heb]
 
-#print axioms freeEnergyMeasure_count
-#print axioms freeEnergyMeasure_count_continuous
-
 theorem freeMomentum_probability : IsProbabilityMeasure freeMomentumMeasure := by
   constructor
   rw [freeMomentumMeasure,Measure.smul_apply,Measure.restrict_apply MeasurableSet.univ,
@@ -130,8 +127,6 @@ theorem freeMomentum_character_integral (z : ℤ) :
       rw [Complex.exp_ofReal_mul_I,Complex.exp_ofReal_mul_I,Real.cos_neg,Real.sin_neg,
         Real.sin_int_mul_pi,neg_zero]
     rw [hh,sub_self,zero_div,smul_zero]
-
-#print axioms freeMomentum_character_integral
 
 private theorem longitudinal_hop_mul (α : ℝ) (p q : ℤ) :
     magneticHop α (p,0) * magneticHop α (q,0) = magneticHop α (p+q,0) := by
@@ -222,7 +217,7 @@ private theorem freeMomentum_integral_binomial (C : ℝ) (n : ℕ) :
     unfold F Reflection.phase
     rw [norm_mul,Complex.norm_exp_ofReal_mul_I,one_mul]
 
-/-- The actual site measure of the free chains is the uniform
+/-- The site measure of the free chains is the uniform
 momentum law pushed forward by the free dispersion. The equality
 is proved by matching all power moments of the two representations. -/
 theorem restoring_zero_site_measure_eq_free (α C D x y : ℝ) :
@@ -273,7 +268,8 @@ theorem restoring_zero_site_measure_eq_free (α C D x y : ℝ) :
   simp_rw [← Complex.ofReal_pow]
   rw [integral_complex_ofReal,Complex.ofReal_re]
 
-/-- Exact free-chain value and continuity at the manuscript's label. -/
+/-- At `s = 0` (free chains) the integrated density of states at the free energy `E₀`
+equals `N` and is continuous there (§3.1). -/
 theorem restoring_zero_count_at_label (α C D x y : ℝ) (n m : ℤ)
     (hC : 0 < C) (hN₀ : 0 < (n : ℝ)+(m : ℝ)*α) (hN₁ : (n : ℝ)+(m : ℝ)*α < 1) :
     let E₀ := rowFreeEnergy (Real.pi*α) (1-n) m.natAbs C 0
@@ -310,29 +306,5 @@ theorem restoring_zero_count_at_label (α C D x y : ℝ) (n m : ℤ)
   unfold k labelledPositiveMomentum
   field_simp [Real.pi_ne_zero]
   ring
-
-#print axioms restoring_zero_site_measure_eq_free
-#print axioms restoring_zero_count_at_label
-
-/-- Along the manuscript's restoring path there is an actual open
-gap at the label N, with the prescribed width asymptotic. -/
-theorem weak_restoring_gap_at_label (α : ℝ) (hα : Irrational α) (n m : ℤ)
-    (hh : 0 < m.natAbs) (C D x y : ℝ) (hC : 0 < C)
-    (hN₀ : 0 < (n : ℝ)+(m : ℝ)*α) (hN₁ : (n : ℝ)+(m : ℝ)*α < 1)
-    (hA : (forwardAmplitudeAtEnergy (Real.pi*α) (1-n) m.natAbs C D x y
-      (rowFreeEnergy (Real.pi*α) (1-n) m.natAbs C 0)).re ≠ 0) :
-    let N := (n : ℝ)+(m : ℝ)*α
-    let A := (forwardAmplitudeAtEnergy (Real.pi*α) (1-n) m.natAbs C D x y
-      (rowFreeEnergy (Real.pi*α) (1-n) m.natAbs C 0)).re
-    ∃ B : ℝ, 0 ≤ B ∧ ∀ᶠ s in 𝓝 (0:ℝ), 0 < s →
-      let H := hamiltonian α (restoringHops C D x y s)
-      leftEdge H N < rightEdge H N ∧
-        |(rightEdge H N-leftEdge H N)-2*|A| *s^m.natAbs| ≤ B*s^(m.natAbs+2) := by
-  dsimp only
-  obtain ⟨hEq,hCont⟩ := restoring_zero_count_at_label α C D x y n m hC hN₀ hN₁
-  simpa only [hEq] using
-    weak_restoring_width_at_free_filling α hα n m hh C D x y hC hN₀ hN₁ hA hCont
-
-#print axioms weak_restoring_gap_at_label
 
 end ExtendedHarper

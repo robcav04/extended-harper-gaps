@@ -1,7 +1,7 @@
-import ExtendedHarper.HorizontalSubmean
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.Analysis.Convex.Deriv
+import ExtendedHarper.HorizontalSubmean
 
 /-! The one-dimensional Dirichlet Green estimate for a nonzero horizontal
 Fourier mode on a strip. The forcing is controlled in mass, not in sup norm. -/
@@ -148,8 +148,6 @@ theorem strip_green_center_bound {d k M : ℝ} (hd : 0 < d) (hk : 0 < k)
   exact hn.trans (add_le_add (div_le_div_of_nonneg_left ((abs_nonneg _).trans hbd₁)
     (mul_pos hk hd) hcd) le_rfl)
 
-#print axioms strip_green_center_bound
-
 /-- The positive curvature of the horizontal mean has bounded mass on the
 central strip, from the two exterior secants. -/
 theorem strip_convex_curvature_mass {d M : ℝ} (hd : 0 < d) {u u₁ u₂ : ℝ → ℝ}
@@ -192,5 +190,4 @@ theorem strip_convex_curvature_mass {d M : ℝ} (hd : 0 < d) {u u₁ u₂ : ℝ 
   rw [he]
   exact (sub_le_sub hR' hL').trans_eq (by ring)
 
-#print axioms strip_convex_curvature_mass
 end ExtendedHarper

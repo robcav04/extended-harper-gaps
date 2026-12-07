@@ -1,8 +1,8 @@
 import ExtendedHarper.UndividedTransfer
 import ExtendedHarper.RationalCircleMeans
 
-/-! Jensen's normalization of the Jacobi bond, including roots on
-the unit circle. This is the `log C` subtracted in §§4.2 and 5. -/
+/-! Jensen's formula for the mean logarithmic bond, including roots on the unit circle:
+the `log C` of Theorem 4.1, Step 1, and of §5. -/
 
 noncomputable section
 namespace ExtendedHarper
@@ -83,7 +83,5 @@ theorem jacobi_bond_log_mean {C D x s : ℝ} (α : ℝ) (hC : 0 < C)
     ring
   change Real.log ‖_‖ = _
   rw [he,Complex.norm_mul,phase_norm,one_mul]
-
-#print axioms jacobi_bond_log_mean
 
 end ExtendedHarper

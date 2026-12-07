@@ -26,11 +26,6 @@ theorem restoringCircleBond_laurent (C D x s α : ℝ) (φ : AddCircle PhasePeri
   simp [eastCircuitBond,windingLaurent,Reflection.phase_inv,mul_comm]
   exact add_comm _ _
 
-theorem restoringCircleBond_continuous (C D x s α : ℝ) :
-    Continuous (restoringCircleBond C D x s α) := by
-  unfold restoringCircleBond eastwardBond eastwardWeight
-  fun_prop
-
 theorem restoringCircleBond_ae_ne_zero {C : ℝ} (hC : 0 < C) (D x s α : ℝ) :
     ∀ᵐ φ : AddCircle PhasePeriod ∂μ₀, restoringCircleBond C D x s α φ ≠ 0 := by
   have ha : (C : ℂ) ≠ 0 := by exact_mod_cast hC.ne'
@@ -74,48 +69,5 @@ theorem restoringCircleBond_log_mean {C D x s : ℝ} (α : ℝ) (hC : 0 < C)
   rw [AddCircle.integral_haarAddCircle,← AddCircle.intervalIntegral_preimage PhasePeriod 0]
   simp only [zero_add,PhasePeriod,smul_eq_mul,restoringCircleBond_repr]
   exact jacobi_bond_log_mean α hC hD hx hs
-
-def undividedCircleTransfer (C D x y s α : ℝ) (z : ℂ) : JacobiCocycle :=
-  fun φ => !![z-(eastwardSiteEnergy α (restoringHops C D x y s) φ 0 : ℂ),-1;
-    ((‖restoringCircleBond C D x s α φ‖^2 : ℝ) : ℂ),0]
-
-theorem undividedCircleTransfer_repr (C D x y s α : ℝ) (z : ℂ) (r : ℝ) :
-    undividedCircleTransfer C D x y s α z (r : AddCircle PhasePeriod) =
-      undividedJacobiTransfer C D x y s α z (r : ℂ) := by
-  rw [undividedCircleTransfer,undividedJacobiTransfer,eastwardSiteEnergy_eq_cosine,
-    restoringCircleBond_repr,squaredAnalyticBond_eq_norm]
-  simp [← Complex.ofReal_cos]
-
-theorem undividedCircleTransfer_continuous (C D x y s α : ℝ) (z : ℂ) :
-    Continuous (undividedCircleTransfer C D x y s α z) := by
-  have hsite : Continuous (fun φ : AddCircle PhasePeriod =>
-      (eastwardSiteEnergy α (restoringHops C D x y s) φ 0 : ℂ)) := by
-    unfold eastwardSiteEnergy eastwardWeight
-    fun_prop
-  have hbond := restoringCircleBond_continuous C D x s α
-  apply continuous_pi
-  intro i
-  apply continuous_pi
-  intro j
-  fin_cases i <;> fin_cases j
-  · exact continuous_const.sub hsite
-  · exact continuous_const
-  · exact Complex.continuous_ofReal.comp (hbond.norm.pow 2)
-  · exact continuous_const
-
-theorem undividedCircleTransfer_det (C D x y s α : ℝ) (z : ℂ) (φ : AddCircle PhasePeriod) :
-    (undividedCircleTransfer C D x y s α z φ).det = ((‖restoringCircleBond C D x s α φ‖^2 : ℝ) : ℂ) := by
-  simp [undividedCircleTransfer,Matrix.det_fin_two]
-
-theorem undividedCircleTransfer_log_det (C D x y s α : ℝ) (z : ℂ) (φ : AddCircle PhasePeriod) :
-    Real.log ‖(undividedCircleTransfer C D x y s α z φ).det‖ =
-      2*Real.log ‖restoringCircleBond C D x s α φ‖ := by
-  rw [undividedCircleTransfer_det,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (sq_nonneg _),
-    Real.log_pow]
-  norm_num
-
-#print axioms undividedCircleTransfer_repr
-#print axioms restoringCircleBond_log_mean
-#print axioms restoringCircleBond_ae_ne_zero
 
 end ExtendedHarper

@@ -1,5 +1,5 @@
-import ExtendedHarper.JacobiSturmCount
 import Mathlib.Topology.Algebra.Module.Cardinality
+import ExtendedHarper.JacobiSturmCount
 
 /-! Fixed-energy finite Jacobi oscillation with isolated zero nodes.
 A zero is counted on arrival, not departure. Perturbation is confined
@@ -183,5 +183,4 @@ theorem jacobiFinite_sturm_count_zero_nodes (a b : ℕ → ℝ) (E : ℝ) (N : �
   ext i
   simp
 
-#print axioms jacobiFinite_sturm_count_zero_nodes
 end ExtendedHarper

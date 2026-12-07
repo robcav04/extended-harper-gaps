@@ -1,8 +1,8 @@
 import ExtendedHarper.JacobiExchange
 import ExtendedHarper.RestoringParameters
 
-/-! Axis transposition with complex conjugation and the alternating
-eastward site sign used to normalize the restoring path in §2.2. -/
+/-! Transposition of the axes with complex conjugation, and the alternating eastward
+site sign, used to normalise the restoring path (§2.2). -/
 
 noncomputable section
 
@@ -141,9 +141,6 @@ theorem siteEnergyMeasure_alternateHops (α : ℝ) (t : Hoppings) :
   have hh := congrArg (fun f : Plane => (f (0,0)).re) h
   simpa [altSign_zero] using hh
 
-#print axioms siteEnergyMeasure_transposeHops
-#print axioms siteEnergyMeasure_alternateHops
-
 open MeasureTheory
 
 private def sameSiteProbability (t u : Hoppings) : Prop :=
@@ -233,10 +230,9 @@ private theorem normalizeDiagonalMajor (t : Hoppings) :
       simp [u,alternateHops]
     · rw [← hp]; simp [diagonalProduct,u,alternateHops]
 
-/-- Proposition 2.1: choosing the largest axial/diagonal entry, performing
-the row exchange if necessary, and correcting its sign recovers the site
-probability at the endpoint of the prescribed restoring path. The
-choice of coordinates does not depend on the flux. -/
+/-- Proposition 2.1, endpoint form: choosing a largest axial or diagonal entry,
+exchanging if necessary, and correcting its sign gives the site spectral probability at
+the endpoint `s = 1` of a restoring path. The choice does not depend on the flux. -/
 theorem restoring_endpoint (t : Hoppings) :
     ∃ x y : ℝ, |x| ≤ magnitude t ∧ |y| ≤ magnitude t ∧
       x^2+y^2 = t.east^2 + t.north^2 + (t.southeast+t.northeast)^2 - (magnitude t)^2 ∧
@@ -273,7 +269,5 @@ theorem mark_eq_restored (t : Hoppings) (x y θ : ℝ)
   unfold mark
   rw [← hS, ← hT, restoringC_mul_D]
   ring
-
-#print axioms restoring_endpoint
 
 end ExtendedHarper

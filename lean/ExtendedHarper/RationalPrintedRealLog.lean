@@ -1,9 +1,9 @@
-import ExtendedHarper.RationalPrintedLog
+import ExtendedHarper.RationalCircleMeans
 import ExtendedHarper.RationalPotentialLower
 import ExtendedHarper.FluxSiteContinuity
 
-/-! The real-axis version of the double mean (4.2) is an actual
-integral, not just an infimum of regularized integrals. -/
+/-! The double mean over the wraps at real energy is an integral, not only an infimum of
+regularised integrals (Proposition A.5). -/
 
 noncomputable section
 namespace ExtendedHarper
@@ -180,48 +180,4 @@ theorem rationalPlane_logPotential_real_Haar (p : ℤ) (q : ℕ) (hq : 0 < q)
       (𝓝 (siteLogPotential ν E)) := siteLogPotential_vertical_tendsto ν (fluxSite_support t (rationalFlux p q))
   exact tendsto_nhds_unique hsite hM'
 
-#print axioms rationalPlane_logPotential_real_Haar
-
-private theorem phase_haar_real_log_interval (f : AddCircle PhasePeriod → ℝ) :
-    ∫ u, f u ∂μ₀ = (2*Real.pi)⁻¹ * ∫ u in 0..2*Real.pi, f (u : AddCircle PhasePeriod) := by
-  rw [AddCircle.integral_haarAddCircle,← AddCircle.intervalIntegral_preimage PhasePeriod 0]
-  simp [PhasePeriod,smul_eq_mul]
-
-/-- Equation (4.2) on the real axis: the double phase mean is finite
-and the determinant's null set is negligible. -/
-theorem rationalPlane_logPotential_printed_real (p : ℤ) (q : ℕ) (hq : 0 < q)
-    (hpq : Int.gcd (q : ℤ) p = 1) {C D x y s : ℝ} (hC : 0 < C) (E : ℝ) :
-    let t := restoringHops C D x y s
-    let ν := siteEnergyMeasure (hamiltonian (rationalFlux p q) t)
-      (hamiltonian_selfAdjoint (rationalFlux p q) t)
-    siteLogPotential ν E =
-      (((q : ℝ)⁻¹ * ((2*Real.pi)⁻¹ * ∫ φ in 0..2*Real.pi, (2*Real.pi)⁻¹ *
-        ∫ θ in 0..2*Real.pi, Real.log ‖rationalCharacteristic p q hq θ φ t (E : ℂ)‖) : ℝ) : EReal) := by
-  dsimp only
-  let t := restoringHops C D x y s
-  obtain ⟨hFi,hEq⟩ := rationalPlane_logPotential_real_Haar p q hq hpq hC
-    (D := D) (x := x) (y := y) (s := s) E
-  rw [hEq,integral_prod_symm _ hFi,phase_haar_real_log_interval]
-  congr 3
-  apply intervalIntegral.integral_congr
-  intro φ _
-  let f (ψ : AddCircle PhasePeriod) :=
-    Real.log ‖((E : ℂ) • 1-boundaryTorusBlock p q hq t ψ (φ : AddCircle PhasePeriod)).det‖
-  have hf : Measurable f := by
-    have hpair : Continuous (fun ψ : AddCircle PhasePeriod => (ψ,(φ : AddCircle PhasePeriod))) := by fun_prop
-    exact Real.measurable_log.comp (((boundaryTorus_det_continuous p q hq t _).comp hpair).norm.measurable)
-  have hm := rational_nsmul_measurePreserving q hq
-  have hmap := integral_map (μ := μ₀) hm.measurable.aemeasurable (f := f) hf.aestronglyMeasurable
-  rw [hm.map_eq] at hmap
-  change (∫ ψ, f ψ ∂μ₀) = _
-  rw [hmap,phase_haar_real_log_interval]
-  congr 1
-  apply intervalIntegral.integral_congr
-  intro θ _
-  change f (q • (θ : AddCircle PhasePeriod)) = _
-  unfold f
-  rw [← QuotientAddGroup.mk_nsmul,nsmul_eq_mul,boundaryTorusBlock_real,boundaryCircleBlock_real,
-    rationalBoundaryBlock_residual_det]
-
-#print axioms rationalPlane_logPotential_printed_real
 end ExtendedHarper

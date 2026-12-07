@@ -1,5 +1,5 @@
-import ExtendedHarper.RationalEastCircuit
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import ExtendedHarper.RationalEastCircuit
 
 /-! The two binomials in the east circuit and its pure axial
 coefficient. -/
@@ -179,8 +179,5 @@ theorem windingCoefficient_east_bound (p : ℤ) (q : ℕ) (hq : 0 < q)
   calc
     _ ≤ C^q*(1+1) := mul_le_mul_of_nonneg_left ((norm_add_le _ _).trans (add_le_add hb hc)) (by positivity)
     _ = _ := by ring
-
-#print axioms eastCircuit_highest_explicit
-#print axioms windingCoefficient_east_bound
 
 end ExtendedHarper

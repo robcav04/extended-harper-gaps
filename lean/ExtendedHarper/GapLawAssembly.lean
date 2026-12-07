@@ -1,9 +1,11 @@
-import ExtendedHarper.CancellationClosing
+import ExtendedHarper.CancellationGeometry
+import ExtendedHarper.GapEdges
+import ExtendedHarper.MirrorSignTransport
 import ExtendedHarper.JacobiSiteMeasure
 
-/-! The final exhaustion reduction: the checked eastward-row averaging
-identifies exactly the density appearing in the cited Jacobi theorem.
-The remaining analytic claim is explicitly a proposition, not an axiom. -/
+/-! Exhaustion (Theorem 1.1, proof, Step 2): the eastward-row averaging identifies the
+density in the cited one-frequency Jacobi gap-labelling theorem with the integrated
+density of states. -/
 
 noncomputable section
 open MeasureTheory Filter Set Topology ProbabilityTheory
@@ -25,9 +27,9 @@ def EastwardJacobiLabels : Prop :=
     (E : ℂ) ∉ spectrum ℂ (eastwardJacobiOperator α t φ) →
     ∃ n m : ℤ, eastwardJacobiIDS α t E = (n : ℝ)+(m : ℝ)*α
 
-/-- Two different bounded gaps cannot have the same IDS: the right edge
-of the lower gap lies strictly between the two interior test energies.
-This is the full-support step of manuscript §6.3. -/
+/-- Two different bounded gaps cannot have the same integrated density of states: the
+right edge of the lower gap lies strictly between the two interior energies. This is the
+full-support step of §6.3. -/
 theorem integratedCount_lt_for_distinct_boundedGaps (α : ℝ) (t : Hoppings)
     {l₁ r₁ l₂ r₂ E₁ E₂ : ℝ}
     (hg₁ : BoundedGap (hamiltonian α t) l₁ r₁)
@@ -49,12 +51,16 @@ theorem integratedCount_lt_for_distinct_boundedGaps (α : ℝ) (t : Hoppings)
         (le_of_not_gt fun h => hg₂.2.2.2 r₁ (h₂.1.trans he) h hg₁.2.2.1)
   exact integratedCount_lt_of_spectral_between α t h₁.2 hr hg₁.2.2.1
 
-/-- Exact manuscript exhaustion once the cited analytic Jacobi labeling
-input is established, including uniqueness of the label. -/
-theorem gapLaw_of_eastwardJacobiLabels (hlabel : EastwardJacobiLabels) : GapLaw := by
-  intro α hα t
-  refine ⟨fun label h0 h1 => gapLaw_criterion α hα t label h0 h1,?_⟩
-  intro l r hg
+/-- Exhaustion (§6.3): every bounded gap is the gap of exactly one label, from the gap
+labelling of the eastward Jacobi operators and full support. It does not use the opening
+and closing statements. -/
+theorem gapLaw_exhaustion_of_eastwardJacobiLabels (hlabel : EastwardJacobiLabels) :
+    ∀ (α : ℝ), Irrational α → ∀ (t : Hoppings) (l r : ℝ),
+      BoundedGap (hamiltonian α t) l r →
+      ∃! label : ℤ × ℤ, 0 < filling α label ∧ filling α label < 1 ∧
+        l = leftEdge (hamiltonian α t) (filling α label) ∧
+        r = rightEdge (hamiltonian α t) (filling α label) := by
+  intro α hα t l r hg
   let H := hamiltonian α t
   let E := (l+r)/2
   have hl : l < E := by dsimp [E]; linarith [hg.1]
@@ -75,6 +81,4 @@ theorem gapLaw_of_eastwardJacobiLabels (hlabel : EastwardJacobiLabels) : GapLaw 
     (hf.2.2.1 ▸ hl) (hf.2.2.2 ▸ hr)
   exact he.symm.trans hfill
 
-#print axioms integratedCount_lt_for_distinct_boundedGaps
-#print axioms gapLaw_of_eastwardJacobiLabels
 end ExtendedHarper

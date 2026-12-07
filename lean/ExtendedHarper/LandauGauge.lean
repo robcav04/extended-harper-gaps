@@ -1,8 +1,8 @@
 import ExtendedHarper.Operator
 
-/-! The change of gauge in §2.1, lines 94–101. Multiplication by
-exp(i π α n m) intertwines the straight Landau hops and the symmetric
-hops used for the site trace. -/
+/-! The change of gauge in §2.1: multiplication by `exp(i π α n m)` intertwines the
+straight hops of the Landau gauge with the symmetric hops used for the trace per site.
+-/
 
 noncomputable section
 
@@ -68,9 +68,6 @@ theorem landauGauge_origin (α : ℝ) : landauGauge α origin = origin := by
       simp [origin, hp]
     rw [ho, mul_zero]
 
-#print axioms landauGauge_intertwines
-
-
 theorem landauGauge_inverse (α : ℝ) : landauGauge (-α) * landauGauge α = 1 := by
   ext f p
   change landauGauge (-α) (landauGauge α f) p = f p
@@ -100,7 +97,5 @@ theorem landauEastNorth (α : ℝ) :
   rw [h0, one_mul, one_mul, ← mul_assoc, ← intMagneticPhase_add]
   congr 2
   ring
-
-#print axioms landauEastNorth
 
 end ExtendedHarper

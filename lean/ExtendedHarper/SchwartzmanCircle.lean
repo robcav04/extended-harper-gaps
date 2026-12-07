@@ -96,5 +96,4 @@ theorem circleSuspension_drift (α : ℝ) (f : ℝ × ℝ → AddCircle (1 : ℝ
   have h₁ := abs_sub (w (x+(N : ℝ)*α)) (w x)
   linarith only [h₁,hbound x,hbound (x+(N : ℝ)*α)]
 
-#print axioms circleSuspension_drift
 end ExtendedHarper

@@ -2,7 +2,7 @@ import ExtendedHarper.JacobiBondGauge
 import ExtendedHarper.UndividedTransfer
 import ExtendedHarper.JacobiSiteMeasure
 
-/-! Apply the row phase gauge to the actual restoring row. The cut
+/-! Apply the row phase gauge to the restoring row. The cut
 bonds remain zero and the site spectral probability at the origin
 is preserved. -/
 
@@ -34,25 +34,6 @@ theorem eastwardBond_eq_analyticBond (α C D x y s φ : ℝ) (j : ℤ) :
     ring
   rw [complexBond_eq_circuit,eastwardBond,h₁,h₂]
   rfl
-
-set_option linter.unusedSimpArgs false in
-theorem eastwardSiteEnergy_eq_cosine (α C D x y s φ : ℝ) (j : ℤ) :
-    eastwardSiteEnergy α (restoringHops C D x y s) (φ : AddCircle PhasePeriod) j =
-      2*(s*y)*Real.cos (φ+2*(j : ℝ)*Real.pi*α) := by
-  have hw : eastwardWeight α j (0,1) (φ : AddCircle PhasePeriod) =
-      Reflection.phase (φ+2*(j : ℝ)*Real.pi*α) := by
-    rw [← show blockHopPhase α 0 φ j (0,1) =
-        eastwardWeight α j (0,1) (φ : AddCircle PhasePeriod) by
-      simpa [Reflection.phase] using blockHopPhase_eq_eastward α 0 φ j (0,1)]
-    unfold blockHopPhase
-    norm_num
-  rw [eastwardSiteEnergy,hw]
-  change 2*(s*y)*(Reflection.phase (φ+2*(j : ℝ)*Real.pi*α)).re = _
-  have hr (r : ℝ) : (Reflection.phase r).re = Real.cos r := by
-    unfold Reflection.phase
-    rw [Complex.exp_ofReal_mul_I]
-    simp [← Complex.ofReal_cos]
-  rw [hr]
 
 private def realBondBound (t : Hoppings) : ℝ := |t.east|+|t.southeast|+|t.northeast|
 
@@ -128,7 +109,5 @@ theorem eastward_modulusRowMeasure_eq (α : ℝ) (t : Hoppings) (φ : AddCircle 
   rw [rowOrigin,lp.inner_single_left,lp.inner_single_left]
   exact congrArg (fun z : ℂ => (z * star (1 : ℂ)).re) (bondGauge_pow_diagonal (eastwardBond α t φ)
     (eastward_modulus_intertwining α t φ) n 0)
-
-#print axioms eastward_modulusRowMeasure_eq
 
 end ExtendedHarper

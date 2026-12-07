@@ -1,7 +1,7 @@
 import ExtendedHarper.RationalBlockWraps
 
-/-! Longitudinal cell coordinates and the gauge from the ordinary
-Floquet boundary wrap to the manuscript's distributed wrap. -/
+/-! Longitudinal cell coordinates and the gauge from the Floquet boundary wrap to the
+distributed wrap. -/
 
 noncomputable section
 namespace ExtendedHarper
@@ -71,8 +71,5 @@ theorem rationalBoundaryHop_distribute (p : ℤ) (q : ℕ) (hq : 0 < q)
     push_cast
     linear_combination θ*he
   · rw [ite_eq_right h,ite_eq_right h,mul_zero,zero_mul]
-
-#print axioms rationalCellEquiv_shift
-#print axioms rationalBoundaryHop_distribute
 
 end ExtendedHarper

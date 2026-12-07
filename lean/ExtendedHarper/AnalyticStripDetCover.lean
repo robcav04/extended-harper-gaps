@@ -133,5 +133,4 @@ theorem analyticStripDetCover_normalize {l r γ : ℝ} (hγ : γ ∈ Ioo l r)
   refine ⟨fun z => (g z)⁻¹ • F z,hHa,hHd,hHp,?_⟩
   exact analyticStripDetCover_of_branch hγ hA hreal hF0 hgs hHa hHp
 
-#print axioms analyticStripDetCover_normalize
 end ExtendedHarper

@@ -62,5 +62,4 @@ theorem continuous_finiteGrowth_family_compact {P : Type*} [TopologicalSpace P]
       (by rw [norm_eq_zero.mp h,Matrix.det_zero])
   exact (continuous_phaseIntegral_compact _ hp).div_const n
 
-#print axioms continuous_finiteGrowth_family_compact
 end ExtendedHarper

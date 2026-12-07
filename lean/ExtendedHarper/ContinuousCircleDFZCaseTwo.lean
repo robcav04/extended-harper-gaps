@@ -95,6 +95,4 @@ theorem dfz_cut_block_limit (α : ℝ) (hα : Irrational α) (a b : C(𝕋,ℝ))
     simp only [F,ht,continuousCircleEmpiricalAbove_eq_sturm,dfzFiniteAboveCount,A,D]
   exact tendsto_nhds_unique hF (hfinite.congr (fun i => (hcomp i).symm))
 
-#print axioms dfz_cut_block_telescope
-#print axioms dfz_cut_block_limit
 end ExtendedHarper

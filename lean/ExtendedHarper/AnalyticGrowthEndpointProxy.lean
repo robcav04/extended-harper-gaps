@@ -1,4 +1,9 @@
-import ExtendedHarper.NearRationalGrowth
+import ExtendedHarper.NearRationalPhases
+import ExtendedHarper.CocyclePolynomialDegree
+import ExtendedHarper.ShiftedJacobiGrowth
+import ExtendedHarper.NormalizedGrowthLevelSet
+import ExtendedHarper.AvalancheLongScaleStep
+import ExtendedHarper.ShiftedAvalancheStep
 import ExtendedHarper.TransferStripFourier
 
 /-! Finite endpoint persistence using a polynomial approximation to a
@@ -207,7 +212,4 @@ theorem finiteGrowth_nearRational_long_scale_of_matrix_proxy (B : JacobiCocycle)
     refine (hpersist₂ φ (fun h => hφ (Or.inr h)) ?_ k (by omega)).trans (by linarith)
     exact le_of_lt (lt_of_not_ge (fun h => hφ (Or.inl (Or.inl (Or.inr h)))))
 
-#print axioms finiteGrowth_nearRational_long_scale_of_matrix_proxy
-#print axioms nearRational_growth_of_endpoint_proxy
-#print axioms nearRational_growth_of_polynomial_matrix_proxy
 end ExtendedHarper

@@ -86,7 +86,6 @@ theorem scaleCF_terminal_eq (x : ℝ) (n : ℕ) (hn : (of x).TerminatedAt n) :
   rw [← scaleCFConvergent_eq]
   exact of_correctness_of_terminatedAt hn
 
-
 theorem scaleCF_neighbor_det (x : ℝ) (n : ℕ) (hn : ¬(of x).TerminatedAt n) :
     scaleCFNumerator x n*(scaleCFDenominator x (n+1) : ℤ) -
       (scaleCFDenominator x n : ℤ)*scaleCFNumerator x (n+1) = (-1 : ℤ)^(n+1) := by
@@ -168,9 +167,6 @@ theorem scaleCF_small_divisor (x : ℝ) {n : ℕ} (hn : 0 < n) :
     rw [inv_pow,← one_div,pow_two]
     exact one_div_lt_one_div_of_lt (mul_pos hp hp) (mul_lt_mul_of_pos_left hh hp)
 
-#print axioms scaleCF_coprime
-#print axioms scaleCF_small_divisor
-
 theorem scaleCF_den_tendsto_of_not_terminates (x : ℝ)
     (hn : ¬(of x).Terminates) : Tendsto (scaleCFDenominator x) atTop atTop := by
   apply tendsto_atTop_mono (f := fun n : ℕ => n) _ tendsto_id
@@ -218,8 +214,6 @@ theorem scaleCF_select_after (x : ℝ) {i : ℕ} {X : ℝ}
       exact he ⟨j,hN.trans_le (Nat.cast_le.mpr hj)⟩
     obtain ⟨j,hj⟩ := ht
     exact ⟨max i j,le_max_left ..,le_of_not_gt (fun hx => he ⟨_,hx⟩),terminated_stable (le_max_right ..) hj⟩
-
-#print axioms scaleCF_select_after
 
 private theorem floor_eventually_eq_of_irrational {x : ℝ} (_hx : Irrational x)
     {f : ℝ → ℝ} (hf : ContinuousAt f x) (hfx : Irrational (f x)) :
@@ -278,5 +272,4 @@ theorem scaleCF_pair_locally_eq (x : ℝ) (hx : Irrational x) (n : ℕ) :
   filter_upwards [haux (n+1)] with y hy
   simp only [scaleCFNumerator,scaleCFDenominator,num_eq_conts_a,den_eq_conts_b,nth_cont_eq_succ_nth_contAux,hy,and_self]
 
-#print axioms scaleCF_pair_locally_eq
 end ExtendedHarper

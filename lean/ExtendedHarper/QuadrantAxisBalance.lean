@@ -1,5 +1,5 @@
-import ExtendedHarper.ReverseFieldResponse
 import Mathlib.NumberTheory.Real.Irrational
+import ExtendedHarper.ReverseFieldResponse
 
 /-! Opposite transverse incoming forces are equal at every nonorigin axis
 site of a driven response. The diagonal bonds are included. -/
@@ -23,23 +23,6 @@ def leftAxisForce (t : Hoppings) (f : Plane) (k : ℤ) : ℂ :=
 def rightAxisForce (t : Hoppings) (f : Plane) (k : ℤ) : ℂ :=
   t.east*f (1,k)+t.southeast*f (1,k-1)+t.northeast*f (1,k+1)
 
-private theorem axisMagneticPhase_ne_reverse {α : ℝ} (hα : Irrational α) {k : ℤ} (hk : k ≠ 0) :
-    axisMagneticPhase α k ≠ axisMagneticPhase (-α) k := by
-  intro he
-  have h := congrArg Complex.im he
-  unfold axisMagneticPhase at h
-  rw [Complex.exp_ofReal_mul_I_im,Complex.exp_ofReal_mul_I_im,
-    show Real.pi*(-α)*(k : ℝ) = -(Real.pi*α*(k : ℝ)) by ring,Real.sin_neg] at h
-  have hs : Real.sin (Real.pi*α*(k : ℝ)) = 0 := by linarith
-  obtain ⟨a,ha⟩ := Real.sin_eq_zero_iff.mp hs
-  apply hα
-  refine ⟨(a : ℚ)/(k : ℚ),?_⟩
-  rw [Rat.cast_div,Rat.cast_intCast,Rat.cast_intCast]
-  have hK : (k : ℝ) ≠ 0 := Int.cast_ne_zero.mpr hk
-  apply (div_eq_iff hK).mpr
-  apply (mul_right_cancel₀ Real.pi_ne_zero)
-  linarith only [ha,show α*(k : ℝ)*Real.pi = Real.pi*α*(k : ℝ) by ring]
-
 theorem hamiltonian_horizontal_axis (α : ℝ) (t : Hoppings) (f : Plane) (k : ℤ) :
     hamiltonian α t f (k,0) =
       t.east*(f (k+1,0)+f (k-1,0)) +
@@ -62,30 +45,4 @@ theorem hamiltonian_vertical_axis (α : ℝ) (t : Hoppings) (f : Plane) (k : ℤ
   simp only [sub_eq_add_neg]
   ring
 
-theorem horizontal_axis_balance {α : ℝ} (hα : Irrational α) (t : Hoppings) {E : ℂ}
-    (hE : E ∉ spectrum ℂ (hamiltonian α t)) {k : ℤ} (hk : k ≠ 0) :
-    let f := resolvent (hamiltonian α t) E origin
-    aboveAxisForce t f k = belowAxisForce t f k := by
-  intro f
-  have h := congrArg (fun v : Plane => v (k,0)) (reverseField_resolvent_response α t hE)
-  change hamiltonian (-α) t f (k,0) = hamiltonian α t f (k,0) at h
-  rw [hamiltonian_horizontal_axis,hamiltonian_horizontal_axis,neg_neg] at h
-  have hz : (axisMagneticPhase α k-axisMagneticPhase (-α) k)*(aboveAxisForce t f k-belowAxisForce t f k) = 0 := by
-    linear_combination -h
-  exact sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_left (sub_ne_zero.mpr (axisMagneticPhase_ne_reverse hα hk)))
-
-theorem vertical_axis_balance {α : ℝ} (hα : Irrational α) (t : Hoppings) {E : ℂ}
-    (hE : E ∉ spectrum ℂ (hamiltonian α t)) {k : ℤ} (hk : k ≠ 0) :
-    let f := resolvent (hamiltonian α t) E origin
-    leftAxisForce t f k = rightAxisForce t f k := by
-  intro f
-  have h := congrArg (fun v : Plane => v (0,k)) (reverseField_resolvent_response α t hE)
-  change hamiltonian (-α) t f (0,k) = hamiltonian α t f (0,k) at h
-  rw [hamiltonian_vertical_axis,hamiltonian_vertical_axis,neg_neg] at h
-  have hz : (axisMagneticPhase α k-axisMagneticPhase (-α) k)*(leftAxisForce t f k-rightAxisForce t f k) = 0 := by
-    linear_combination -h
-  exact sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_left (sub_ne_zero.mpr (axisMagneticPhase_ne_reverse hα hk)))
-
-#print axioms horizontal_axis_balance
-#print axioms vertical_axis_balance
 end ExtendedHarper

@@ -1,5 +1,8 @@
 import ExtendedHarper.AnalyticAvalancheGapBridge
-import ExtendedHarper.AvalanchePositiveApproximation
+import ExtendedHarper.AvalancheInductionChain
+import ExtendedHarper.AvalancheGapBridge
+import ExtendedHarper.AvalancheRationalTerminal
+import ExtendedHarper.ScaleContinuedFraction
 
 /-! Across denominator gaps and at exact rational endpoints, polynomial
 approximations of finite products suffice for positive finite growth. -/
@@ -332,6 +335,4 @@ theorem positive_finiteGrowth_approximation_of_matrix_proxy {K κ c d : ℝ} (hK
   dsimp [δ,C]
   ring
 
-#print axioms finiteGrowth_rational_terminal_detOne
-#print axioms positive_finiteGrowth_approximation_of_matrix_proxy
 end ExtendedHarper

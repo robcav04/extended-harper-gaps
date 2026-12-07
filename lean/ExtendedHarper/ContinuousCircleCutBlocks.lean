@@ -1,8 +1,8 @@
 import ExtendedHarper.CircleCutRecurrence
 
-/-! Choosing consecutive blocks for a recurrent orbit with bond cuts.
-The new origin is the first site after a real cut; each next cut is the
-first one after the previous cut. No exceptional energy is selected. -/
+/-! Choosing consecutive blocks for a recurrent orbit with bond cuts. The origin is
+moved to the first site after a real cut; each later cut is the first one after the
+preceding cut. No exceptional energy is selected. -/
 
 noncomputable section
 namespace ExtendedHarper
@@ -55,5 +55,4 @@ theorem irrationalPhaseCircle_exists_cutBlocks (α : ℝ) (hα : Irrational α) 
     rw [hstep] at hj
     omega
 
-#print axioms irrationalPhaseCircle_exists_cutBlocks
 end ExtendedHarper

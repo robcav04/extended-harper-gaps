@@ -1,5 +1,5 @@
-import ExtendedHarper.AvalancheScaleWindow
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import ExtendedHarper.AvalancheScaleWindow
 
 /-! Choose the radix and iteration count so the short window spans any
 fixed exponential factor. Constants are kept separate from the analytic
@@ -88,8 +88,6 @@ theorem avalanche_radix_eventually {K κ c d B : ℝ}
       exact div_eq_mul_inv .. 
     exact (add_le_add (mul_le_mul_of_nonneg_left ha (by positivity)) hb).trans_eq (by ring)
 
-#print axioms avalanche_radix_eventually
-
 /-- Exponentially small two-scale transfer over any prescribed exponential
 window, plus the explicit beginning-to-end scale ratio. -/
 theorem finiteGrowth_exponential_short_window {K κ c d B : ℝ} (hK : 2 ≤ K)
@@ -148,5 +146,4 @@ theorem finiteGrowth_exponential_short_window {K κ c d B : ℝ} (hK : 2 ≤ K)
     hR hNT hT₁ hR₁ hRε hε hm hpos hflat hb
   simpa only [E,W,mul_assoc] using h
 
-#print axioms finiteGrowth_exponential_short_window
 end ExtendedHarper

@@ -100,7 +100,6 @@ theorem hamiltonian_selfAdjoint (α : ℝ) (t : Hoppings) :
 
 def origin : Plane := lp.single 2 (0, 0) 1
 
-
 /-- The Weyl product in symmetric gauge; it includes the diagonal hops. -/
 theorem magneticHop_mul (α : ℝ) (v u : Site) :
     magneticHop α v * magneticHop α u =
@@ -165,8 +164,5 @@ theorem hamiltonian_apply (α : ℝ) (t : Hoppings) (f : Plane) (p : Site) :
   simp only [hamiltonian, pairedHop, magneticHop_adjoint, add_apply,
     smul_apply, lp.coeFn_add, Pi.add_apply, lp.coeFn_smul, Pi.smul_apply,
     smul_eq_mul, magneticHop_apply, sub_eq_add_neg]
-
-#print axioms magneticHop_adjoint
-#print axioms hamiltonian_apply
 
 end ExtendedHarper

@@ -99,5 +99,4 @@ theorem avalanche_cocycle_mean_estimate (A : JacobiCocycle) (ω : AddCircle Phas
   rw [← hEq]
   exact integral_abs_bound_badSet hInt hb hG hgood hbad
 
-#print axioms avalanche_cocycle_mean_estimate
 end ExtendedHarper

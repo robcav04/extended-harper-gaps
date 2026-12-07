@@ -1,8 +1,8 @@
-import ExtendedHarper.RationalBlochIntertwining
 import Mathlib.Analysis.CStarAlgebra.Matrix
+import ExtendedHarper.RationalBlochIntertwining
 
-/-! Matrix realization of the boundary fibres and the exact similarity
-to the distributed wraps printed in the manuscript. -/
+/-! Matrix realisation of the boundary fibres and the similarity to the distributed
+wraps. -/
 
 noncomputable section
 namespace ExtendedHarper
@@ -140,8 +140,5 @@ theorem rationalBoundaryBlock_isHermitian (p : ℤ) (q : ℕ) (hq : 0 < q)
       cellGauge_right_inverse,Matrix.mul_one,← Matrix.mul_assoc,cellGauge_right_inverse,Matrix.one_mul]
   rw [he,← cellGauge_conjTranspose]
   exact Matrix.isHermitian_mul_mul_conjTranspose _ (rationalMagneticBlock_isHermitian p q hq θ φ t)
-
-#print axioms rationalBoundaryBlock_residual_det
-#print axioms rationalBoundaryBlock_isHermitian
 
 end ExtendedHarper

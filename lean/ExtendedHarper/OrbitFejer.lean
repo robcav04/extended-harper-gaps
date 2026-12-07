@@ -1,5 +1,5 @@
-import ExtendedHarper.CocycleOneStep
 import Mathlib.Analysis.Fourier.AddCircle
+import ExtendedHarper.CocycleOneStep
 
 /-! Fejér averaging along a rotation is the composition of forward and
 backward orbit means. Its Fourier multiplier is the squared modulus of
@@ -118,9 +118,6 @@ theorem orbitGeometric_small_divisor_bound {z : ℂ} (hz : ‖z‖ = 1) {R : ℕ
     _ ≤ (R : ℝ)⁻¹*2 := mul_le_mul_of_nonneg_left hs (inv_nonneg.mpr hR'.le)
     _ = _ := by ring
 
-#print axioms fourierCoeff_orbitFejer
-#print axioms orbitGeometric_small_divisor_bound
-
 theorem orbitMean_continuous {f : PhaseCircle → ℂ} (hf : Continuous f)
     (ω : PhaseCircle) (R : ℕ) : Continuous (orbitMean f ω R) :=
   continuous_const.mul (continuous_finsetSum _ (fun _ _ => hf.comp (continuous_id.add continuous_const)))
@@ -177,5 +174,4 @@ theorem orbitFejer_variation {f : PhaseCircle → ℂ} (ω x : PhaseCircle)
       (orbitMean g (-ω) R x-orbitMean f (-ω) R x)+(orbitMean f (-ω) R x-f x) by ring]
   exact (norm_add_le _ _).trans ((add_le_add hb (orbitMean_variation (-ω) x hR hn)).trans_eq (by ring))
 
-#print axioms orbitFejer_variation
 end ExtendedHarper

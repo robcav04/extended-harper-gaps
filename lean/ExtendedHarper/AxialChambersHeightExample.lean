@@ -1,14 +1,16 @@
-import ExtendedHarper.RationalPlaneSpectrum
-import ExtendedHarper.RationalPrintedLog
-import ExtendedHarper.GapMaximum
-import ExtendedHarper.FluxSiteContinuity
 import Mathlib.GroupTheory.Perm.Fin
-import ExtendedHarper.PeriodicOrbitThouless
 import Mathlib.Analysis.Calculus.LocalExtr.Rolle
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
+import ExtendedHarper.RationalPlaneSpectrum
+import ExtendedHarper.RationalCircleMeans
+import ExtendedHarper.GapMaximum
+import ExtendedHarper.FluxSiteContinuity
+import ExtendedHarper.PeriodicPhysicalBloch
+import ExtendedHarper.RationalBlochLog
 
-/-! The unit axial rational example of §5. Chambers' winding expression
-uses the actual rational magnetic block, with both wrap angles free. -/
+/-! The unit axial square at rational flux (the example after Theorem 4.1). Chambers'
+winding expression is computed from the rational magnetic block, with both wrap angles
+free. -/
 
 noncomputable section
 namespace ExtendedHarper
@@ -150,8 +152,6 @@ theorem unitAxialSquare_chambers (p : ℤ) (q : ℕ) (hq : 0 < q)
   push_cast
   rw [hre]
 
-#print axioms unitAxialSquare_chambers
-
 theorem axialChambersCentral_differentiable (p : ℤ) (q : ℕ) (hq : 0 < q) :
     Differentiable ℝ (axialChambersCentral p q hq) := by
   let V := rationalMagneticBlock p q hq 0 0 unitAxialSquare
@@ -262,8 +262,6 @@ theorem unitAxialSquare_chambers_gap_hasCritical (p : ℤ) (q : ℕ) (hq : 0 < q
   apply exists_deriv_eq_zero hlr (axialChambersCentral_differentiable p q hq).continuous.continuousOn
   rcases he with h | h <;> exact h.1.trans h.2.1.symm
 
-#print axioms unitAxialSquare_chambers_gap_hasCritical
-
 /-- The real wrap correction in the boundary-torus coordinates (the
 first angle is already a period wrap, the second is a phase). -/
 def axialChambersWrap (q : ℕ) (k : BlochTorus) : ℝ :=
@@ -324,7 +322,7 @@ theorem unitAxialSquare_blochEigenvalue_mem_spectrum (p : ℤ) (q : ℕ) (hq : 0
 def axialChambersHeight (q : ℕ) (x : ℝ) : ℝ :=
   ∫ k, Real.log |x-axialChambersWrap q k| ∂blochHaar
 
-/-- At a gap energy the vertical-cutoff log potential is the actual mean
+/-- At a gap energy the vertical-cutoff log potential is the mean
 log determinant, with no contribution from the unit bond normalization. -/
 theorem unitAxialSquare_chambers_height_on_gap (p : ℤ) (q : ℕ) (hq : 0 < q)
     (hpq : Int.gcd (q : ℤ) p = 1) {l r E : ℝ}
@@ -519,10 +517,6 @@ theorem unitAxialSquare_chambers_gap_unique_peak (p : ℤ) (q : ℕ) (hq : 0 < q
     rw [slope_def_field] at hn
     exact sub_neg.mp (by simpa using (div_lt_iff₀ (sub_pos.mpr hgt)).mp hn)
 
-#print axioms unitAxialSquare_chambers_height_on_gap
-#print axioms unitAxialSquare_chambers_gap_derivative
-#print axioms unitAxialSquare_chambers_gap_unique_peak
-
 private theorem unitAxialSquare_bond_one (α : ℝ) (φ : AddCircle PhasePeriod) (j : ℤ) :
     eastwardBond α unitAxialSquare φ j = 1 := by
   unfold eastwardBond
@@ -531,7 +525,7 @@ private theorem unitAxialSquare_bond_one (α : ℝ) (φ : AddCircle PhasePeriod)
 local notation "μ₀" => (@AddCircle.haarAddCircle PhasePeriod phasePeriod_pos)
 local notation "𝕋" => AddCircle PhasePeriod
 
-/-- The actual horizontal slice is a degree-two Laurent polynomial
+/-- The horizontal slice is a degree-two Laurent polynomial
 after clearing one negative power, with both extreme coefficients −1. -/
 private theorem axialChambersWrap_laurent (q : ℕ) (x : ℝ) (ψ φ : 𝕋) :
     ((x-axialChambersWrap q (ψ,φ) : ℝ) : ℂ) =
@@ -656,26 +650,6 @@ theorem unitAxialSquare_chambers_height_periodLyapunov_real (p : ℤ) (q : ℕ) 
   simp_rw [unitAxialSquare_bond_one,norm_one]
   rw [periodicJacobi_logdet_mean q hq _ _ _ (fun _ => zero_lt_one) (fun _ => rfl)]
   simp
-
-#print axioms axialChambersHeight_integrable
-#print axioms axialChambersWrap_ae_ne
-#print axioms unitAxialSquare_chambers_height_periodLyapunov_real
-
-/-- The period-height is the phase-averaged period Lyapunov growth of the
-ordinary axial rows. All bonds are one so the Jensen bond term vanishes. -/
-theorem unitAxialSquare_chambers_height_periodLyapunov (p : ℤ) (q : ℕ) (hq : 0 < q)
-    (hpq : Int.gcd (q : ℤ) p = 1) {l r E : ℝ}
-    (hg : ∀ u ∈ Ioo l r, (u : ℂ) ∉ spectrum ℂ (hamiltonian (rationalFlux p q) unitAxialSquare))
-    (hE : E ∈ Ioo l r) :
-    axialChambersHeight q (axialChambersCentral p q hq E) =
-      ∫ φ, Real.log
-        (spectralRadius ℂ (weightedJacobiPeriod (fun _ => 1)
-          (eastwardSiteEnergy (rationalFlux p q) unitAxialSquare φ) (E : ℂ) q)).toReal
-        ∂(@AddCircle.haarAddCircle PhasePeriod phasePeriod_pos) := by
-  have _ := hg E hE
-  exact unitAxialSquare_chambers_height_periodLyapunov_real p q hq hpq E
-
-#print axioms unitAxialSquare_chambers_height_periodLyapunov
 
 /-- The phase at which the axial magnetic ring has a single cut after
 the diagonal shear. The horizontal angle is zero. -/
@@ -881,75 +855,10 @@ theorem unitAxialSquare_chambers_eq_cutPath_det (p : ℤ) (q : ℕ) (hq : 0 < q)
   rw [unitAxialSquare_chambers p q hq hpq,axialCutAngle_full_wrap p q hq hpq] at hd'
   simpa using hd'
 
-#print axioms unitAxialSquare_chambers_eq_cutPath_det
-
 /-- Relabel the vertices so that the missing bond is between the last
 and the first vertex. This makes the transformed matrix tridiagonal. -/
 def axialCutPathLineOrder (p : ℤ) (q : ℕ) (hq : 0 < q) : Matrix (Fin q) (Fin q) ℂ :=
   (axialCutPath p q hq).submatrix (blockSiteShift q hq 1) (blockSiteShift q hq 1)
-
-theorem axialCutPathLineOrder_zero_of_not_adjacent (p : ℤ) (q : ℕ) (hq : 0 < q)
-    (j k : Fin q) (h₁ : j.val ≠ k.val+1) (h₂ : k.val ≠ j.val+1) :
-    axialCutPathLineOrder p q hq j k = 0 := by
-  let S := blockSiteShift q hq 1
-  let β := 2*Real.pi*rationalFlux p q
-  have hShift (d : ℤ) :
-      blockIndex q hq (((S k).val : ℤ)+d) = S (blockIndex q hq ((k.val : ℤ)+d)) := by
-    unfold S blockSiteShift
-    dsimp only [Equiv.coe_fn_mk]
-    rw [blockIndex_add_compatible,blockIndex_add_compatible]
-    congr 1
-    ring
-  have hj : (j.val : ℤ) < (q : ℤ) := by exact_mod_cast j.isLt
-  have hk : (k.val : ℤ) < (q : ℤ) := by exact_mod_cast k.isLt
-  have hj₀ : 0 ≤ (j.val : ℤ) := by positivity
-  have hk₀ : 0 ≤ (k.val : ℤ) := by positivity
-  have hF :
-      (if S j = blockIndex q hq (((S k).val : ℤ)+1) then
-        1-Reflection.phase (-(β*((S k).val : ℝ))) else 0) = 0 := by
-    split_ifs with h <;> try rfl
-    have he : j = blockIndex q hq ((k.val : ℤ)+1) := S.injective (h.trans (hShift 1))
-    have hmax : (k.val : ℤ)+1 = (q : ℤ) := by
-      by_contra hh
-      have hh' : (k.val : ℤ)+1 < (q : ℤ) := by omega
-      have hv := congrArg (fun x : Fin q => (x.val : ℤ)) he
-      simp only [blockIndex_val, Int.emod_eq_of_lt (by positivity) hh'] at hv
-      exact h₁ (by exact_mod_cast hv)
-    have hSk : (S k).val = 0 := by
-      have hSk : ((S k).val : ℤ) = ((k.val : ℤ)+1) % (q : ℤ) := blockIndex_val q hq _
-      rw [hmax,Int.emod_self] at hSk
-      exact_mod_cast hSk
-    simp [hSk, Reflection.phase]
-  have hB :
-      (if S j = blockIndex q hq (((S k).val : ℤ)-1) then
-        1-Reflection.phase (β*(((S k).val : ℝ)-1)) else 0) = 0 := by
-    split_ifs with h <;> try rfl
-    have he : j = blockIndex q hq ((k.val : ℤ)-1) := by
-      apply S.injective
-      exact h.trans (by simpa only [sub_eq_add_neg] using hShift (-1))
-    have hk0 : k.val = 0 := by
-      by_contra hh
-      have hh' : (0 : ℤ) ≤ (k.val : ℤ)-1 := by omega
-      have hv := congrArg (fun x : Fin q => (x.val : ℤ)) he
-      simp only [blockIndex_val, Int.emod_eq_of_lt hh' (by omega : (k.val : ℤ)-1 < q)] at hv
-      exact h₂ (by omega)
-    have hSk : ((S k).val : ℤ) = (1 : ℤ) % (q : ℤ) := by
-      have hSk : ((S k).val : ℤ) = ((k.val : ℤ)+1) % (q : ℤ) := blockIndex_val q hq _
-      simpa only [hk0,Int.cast_ofNat_Int,zero_add] using hSk
-    by_cases hq1 : q = 1
-    · subst q
-      have hz : (S k).val = 0 := by omega
-      simp only [hz,Nat.cast_zero,zero_sub,mul_neg,mul_one]
-      have he : -β = ((-p : ℤ) : ℝ)*(2*Real.pi) := by
-        simp [β,rationalFlux]
-        ring
-      rw [he,Reflection.phase_int_twopi,sub_self]
-    · have hq1' : (1 : ℤ) < (q : ℤ) := by omega
-      rw [Int.emod_eq_of_lt (by decide) hq1'] at hSk
-      have hh : (S k).val = 1 := by exact_mod_cast hSk
-      simp [hh,Reflection.phase]
-  unfold axialCutPathLineOrder
-  exact (congrArg₂ (·+·) hF hB).trans (zero_add 0)
 
 /-- The cut-path polynomial after putting the vertices in linear order. -/
 theorem unitAxialSquare_chambers_eq_open_path_det (p : ℤ) (q : ℕ) (hq : 0 < q)
@@ -967,10 +876,7 @@ theorem unitAxialSquare_chambers_eq_open_path_det (p : ℤ) (q : ℕ) (hq : 0 < 
     rfl
   exact (Matrix.det_submatrix_equiv_self S A).symm.trans (congrArg Matrix.det he)
 
-#print axioms axialCutPathLineOrder_zero_of_not_adjacent
-#print axioms unitAxialSquare_chambers_eq_open_path_det
-
-/-- The actual polynomial description of the exact Chambers function. -/
+/-- The polynomial description of the exact Chambers function. -/
 theorem unitAxialSquare_chambers_eq_open_path_charpoly (p : ℤ) (q : ℕ) (hq : 0 < q)
     (hpq : Int.gcd (q : ℤ) p = 1) (E : ℝ) :
     (axialChambersCentral p q hq E : ℂ) =
@@ -979,8 +885,6 @@ theorem unitAxialSquare_chambers_eq_open_path_charpoly (p : ℤ) (q : ℕ) (hq :
   congr 1
   ext i j
   by_cases h : i = j <;> simp [Matrix.scalar_apply,h]
-
-#print axioms unitAxialSquare_chambers_eq_open_path_charpoly
 
 /-- For every real energy, the axial Chambers height is exactly the
 finite site logarithmic potential times the period length. The
@@ -1043,5 +947,4 @@ theorem unitAxialSquare_siteLogPotential_eq_chambers_height_real (p : ℤ) (q : 
   unfold axialChambersHeight
   simp_rw [hEq]
 
-#print axioms unitAxialSquare_siteLogPotential_eq_chambers_height_real
 end ExtendedHarper

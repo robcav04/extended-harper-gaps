@@ -102,5 +102,4 @@ theorem strip_normalized_log_energy_fourier
     (fun p hp => hM (ϕ p) (by rw [hm]; exact hp.2)) hLap n hn
   simpa only [zero_add] using h
 
-#print axioms strip_normalized_log_energy_fourier
 end ExtendedHarper

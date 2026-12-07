@@ -31,26 +31,6 @@ theorem dyadic_flat_scale {f : ℕ → ℝ} {l b ρ : ℝ} (hl : 0 < l) (hρ : 0
       exact h.trans ((mul_le_mul_of_nonneg_left (ih (by omega)) hρ.le).trans_eq (by rw [pow_succ',mul_assoc]))
   exact (not_lt_of_ge ((hb _ (Nat.mul_pos (by positivity) hN)).1.trans (hu J le_rfl))) hJ
 
-theorem continuous_finiteGrowth_family {P : Type*} [TopologicalSpace P] [FirstCountableTopology P]
-    [LocallyCompactSpace P] (A : P → JacobiCocycle) (ω : P → 𝕋)
-    (hA : Continuous (Function.uncurry A)) (hω : Continuous ω)
-    (hdet : ∀ p θ, (A p θ).det ≠ 0) (n : ℕ) :
-    Continuous (fun p => finiteGrowth (A p) (ω p) n) := by
-  have hprod : Continuous (fun w : P × 𝕋 => jacobiCocycleProduct (A w.1) (ω w.1) n w.2) := by
-    induction n with
-    | zero => exact continuous_const
-    | succ n ih =>
-      exact (hA.comp (continuous_fst.prodMk (continuous_snd.add
-        ((hω.comp continuous_fst).const_smul n)))).mul ih
-  have hp : Continuous (fun w : P × 𝕋 => Real.log ‖jacobiCocycleProduct (A w.1) (ω w.1) n w.2‖) := by
-    apply hprod.norm.log
-    intro w h
-    exact jacobiCocycleProduct_det_ne_zero _ _ (hdet w.1) n w.2 (by rw [norm_eq_zero.mp h,Matrix.det_zero])
-  unfold finiteGrowth jacobiCocycleLogMean
-  apply Continuous.div_const
-  simpa only [Measure.restrict_univ] using
-    continuous_parametric_integral_of_continuous (μ := μ₀) hp (isCompact_univ (X := 𝕋))
-
 theorem cocycleLyapunov_le_finiteGrowth_detOne (A : JacobiCocycle) (ω : 𝕋) (hc : Continuous A)
     (hdet : ∀ φ, ‖(A φ).det‖ = 1) {n : ℕ} (hn : 0 < n) :
     cocycleLyapunov A ω ≤ finiteGrowth A ω n := by
@@ -67,6 +47,4 @@ theorem cocycleLyapunov_le_finiteGrowth_detOne (A : JacobiCocycle) (ω : 𝕋) (
   rw [he]
   exact hs.lim_le_div hb hn.ne'
 
-#print axioms dyadic_flat_scale
-#print axioms continuous_finiteGrowth_family
 end ExtendedHarper

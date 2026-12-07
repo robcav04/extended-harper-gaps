@@ -1,7 +1,8 @@
-import ExtendedHarper.GapLogDerivative
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+import ExtendedHarper.GapLogDerivative
 
-/-! Joint upper semicontinuity for the closing-limit argument in §5. -/
+/-! Joint upper semicontinuity of the logarithmic potential, used in Proposition 5.1,
+Step 1. -/
 
 noncomputable section
 open Set Filter Topology MeasureTheory
@@ -45,15 +46,6 @@ private theorem hardLogTest_integrable {ν : Measure ℝ} [IsFiniteMeasure ν] {
     Integrable (fun e => hardLogTest n (E-e)) ν :=
   integrable_continuous_of_ae_compact isCompact_Icc hν
     ((hardLogTest_continuous n).comp (continuous_const.sub continuous_id))
-
-private theorem hardLogIntegrals_antitone {ν : Measure ℝ} [IsFiniteMeasure ν] {M : ℝ}
-    (hν : ∀ᵐ e ∂ν, e ∈ Icc (-M) M) (E : ℝ) :
-    Antitone (fun n => ∫ e, hardLogTest n (E-e) ∂ν) := by
-  intro a b hab
-  apply integral_mono (hardLogTest_integrable hν E b) (hardLogTest_integrable hν E a)
-  intro e
-  exact Real.log_le_log ((verticalHeight_pos b).trans_le (le_max_left _ _))
-    (max_le_max (verticalHeight_antitone hab) le_rfl)
 
 private theorem siteLogPotential_eq_hard_iInf (ν : Measure ℝ) [IsFiniteMeasure ν] {M : ℝ}
     (hν : ∀ᵐ e ∂ν, e ∈ Icc (-M) M) (E : ℝ) :
@@ -133,19 +125,8 @@ private theorem siteLogPotential_eq_hard_iInf (ν : Measure ℝ) [IsFiniteMeasur
     · simpa [verticalEnergy, Complex.mul_re] using
         Complex.abs_re_le_norm (verticalEnergy E n - (e : ℂ))
 
-/-- The hard logarithmic cutoffs decrease to the same extended-real
-site potential as the vertical regularization used in §4. -/
-theorem siteLogPotential_hard_cutoff_tendsto (ν : Measure ℝ) [IsFiniteMeasure ν] {M : ℝ}
-    (hν : ∀ᵐ e ∂ν, e ∈ Icc (-M) M) (E : ℝ) :
-    Tendsto (fun n : ℕ =>
-      (((∫ e, Real.log (max (verticalHeight n) |E-e|) ∂ν) : ℝ) : EReal))
-      atTop (𝓝 (siteLogPotential ν E)) := by
-  rw [siteLogPotential_eq_hard_iInf ν hν E]
-  exact tendsto_atTop_iInf (fun _ _ hab => EReal.coe_le_coe_iff.mpr
-    (hardLogIntegrals_antitone hν E hab))
-
-/-- Lowering the manuscript's hard cutoff gives a decreasing sequence of
-continuous functions whose infimum is the actual site log potential. -/
+/-- Lowering the hard cutoff gives a decreasing sequence of continuous functions whose
+infimum is the site logarithmic potential; hence upper semicontinuity along a path. -/
 theorem upperSemicontinuous_siteLogPotential_path {H : ℝ → PlaneOperator} (hc : Continuous H)
     (hH : ∀ s, IsSelfAdjoint (H s)) :
     UpperSemicontinuous (fun z : ℝ × ℝ =>
@@ -178,6 +159,4 @@ theorem upperSemicontinuous_siteLogPotential_path {H : ℝ → PlaneOperator} (h
     (hardLogTest_continuous n).continuousOn
   exact Complex.continuous_re.comp (originTrace.continuous.comp hf)
 
-#print axioms siteLogPotential_hard_cutoff_tendsto
-#print axioms upperSemicontinuous_siteLogPotential_path
 end ExtendedHarper

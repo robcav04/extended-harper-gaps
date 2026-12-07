@@ -1,6 +1,6 @@
-import ExtendedHarper.AnalyticDetSquareRootCocycle
-import ExtendedHarper.NonsingularZeroContinuity
 import Mathlib.MeasureTheory.Measure.Haar.Unique
+import ExtendedHarper.AnalyticDetSquareRootCocycle
+import ExtendedHarper.CocycleLyapunov
 
 /-! Haar averages over the doubled phase period in analytic determinant
 normalization. Products use the unscaled translation upstairs. -/
@@ -79,5 +79,4 @@ theorem analyticDetCoverLyapunov_eq (B : 𝕋₂ → TransferMatrix) (A : Jacobi
     | succ k ih => exact (hA.comp (continuous_id.add continuous_const)).mul ih
   exact (Real.measurable_log.comp (aux n).norm.measurable).aemeasurable
 
-#print axioms analyticDetCoverLyapunov_eq
 end ExtendedHarper

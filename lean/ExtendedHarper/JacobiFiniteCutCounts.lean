@@ -89,46 +89,4 @@ theorem jacobiFinite_eigenvalue_count_cut (a b : ℕ → ℝ) {N M : ℕ} (E : �
   simp only [← jacobi_roots_filter_card]
   rw [realJacobiFiniteMatrix_roots_cut a b hcut, Multiset.filter_add, Multiset.card_add]
 
-#print axioms jacobiFinite_eigenvalue_count_cut
-
-/-- The ordered finite block lengths encounter a zero bond at every join.
-The last block does not impose a boundary condition beyond the finite row. -/
-def jacobiFiniteCuts : (ℕ → ℝ) → List ℕ → Prop
-  | _, [] => True
-  | _, [_] => True
-  | a, N :: M :: rest =>
-      0 < N ∧ a (N-1) = 0 ∧ jacobiFiniteCuts (jacobiCutShift N a) (M :: rest)
-
-/-- The count of each block, evaluated in the original left-to-right order. -/
-def jacobiFiniteBlockCounts (E : ℝ) : (ℕ → ℝ) → (ℕ → ℝ) → List ℕ → List ℕ
-  | _, _, [] => []
-  | a, b, N :: rest =>
-      {i : Fin N | E < jacobiFiniteEigenvalues a b N i}.ncard ::
-        jacobiFiniteBlockCounts E (jacobiCutShift N a) (jacobiCutShift N b) rest
-
-/-- Repeated block splitting at all ordered cut points in a finite row. -/
-theorem jacobiFinite_eigenvalue_count_cuts (a b : ℕ → ℝ) (E : ℝ)
-    (blocks : List ℕ) (hcuts : jacobiFiniteCuts a blocks) :
-    {i : Fin blocks.sum | E < jacobiFiniteEigenvalues a b blocks.sum i}.ncard =
-      (jacobiFiniteBlockCounts E a b blocks).sum := by
-  induction blocks generalizing a b with
-  | nil =>
-    simp only [List.sum_nil, jacobiFiniteBlockCounts]
-    have h : {i : Fin 0 | E < jacobiFiniteEigenvalues a b 0 i} = ∅ :=
-      Set.eq_empty_iff_forall_notMem.mpr (fun i => Fin.elim0 i)
-    rw [h, Set.ncard_empty]
-  | cons N rest ih =>
-    cases rest with
-    | nil => simp [jacobiFiniteBlockCounts]
-    | cons M rest =>
-      have hc : 0 < N ∧ a (N-1) = 0 ∧ jacobiFiniteCuts (jacobiCutShift N a) (M :: rest) :=
-        hcuts
-      let S := (M :: rest).sum
-      change {i : Fin (N+S) | E < jacobiFiniteEigenvalues a b (N+S) i}.ncard =
-        {i : Fin N | E < jacobiFiniteEigenvalues a b N i}.ncard +
-        (jacobiFiniteBlockCounts E (jacobiCutShift N a) (jacobiCutShift N b) (M :: rest)).sum
-      rw [jacobiFinite_eigenvalue_count_cut a b E hc.2.1]
-      exact congrArg (_ + ·) (ih _ _ hc.2.2)
-
-#print axioms jacobiFinite_eigenvalue_count_cuts
 end ExtendedHarper

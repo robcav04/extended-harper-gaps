@@ -1,7 +1,7 @@
-import ExtendedHarper.FiniteSquare
 import Mathlib.Analysis.Normed.Lp.LpEquiv
+import ExtendedHarper.FiniteSquare
 
-/-! The actual finite self-adjoint Dirichlet operator on the square, whose
+/-! The finite self-adjoint Dirichlet operator on the square, whose
 extension agrees with the compressed plane operator in the moment estimate. -/
 
 noncomputable section
@@ -121,15 +121,6 @@ theorem norm_finiteSquareOperator_le (L : ℕ) (H : PlaneOperator) :
     _ ≤ 1 * (‖H‖ * 1) := by gcongr
     _ = _ := by simp
 
-theorem norm_finiteSquareOperator_sub_le (L : ℕ) (H K : PlaneOperator) :
-    ‖finiteSquareOperator L H - finiteSquareOperator L K‖ ≤ ‖H-K‖ := by
-  have hh : finiteSquareOperator L H - finiteSquareOperator L K = finiteSquareOperator L (H-K) := by
-    ext x
-    simp [finiteSquareOperator]
-  rw [hh]
-  exact norm_finiteSquareOperator_le L _
-
-
 theorem squareCompression_intertwines (L : ℕ) (H : PlaneOperator) :
     (squareCompression L H).comp (squareInclusion L).toContinuousLinearMap =
       (squareInclusion L).toContinuousLinearMap.comp (finiteSquareOperator L H) := by
@@ -167,10 +158,5 @@ theorem finiteSquareOperator_pow_diagonal (L : ℕ) (H : PlaneOperator) (k : ℕ
     (squareCompression_pow_intertwines L H k (PiLp.single 2 p 1))
   rw [squareInclusion_single, squareInclusion_apply, dite_eq_left p.property] at h
   exact h.symm
-
-#print axioms finiteSquareOperator_pow_diagonal
-
-#print axioms finiteSquareOperator_selfAdjoint
-#print axioms norm_finiteSquareOperator_sub_le
 
 end ExtendedHarper

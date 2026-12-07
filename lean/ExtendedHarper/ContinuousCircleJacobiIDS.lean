@@ -1,6 +1,6 @@
+import Mathlib.MeasureTheory.Measure.GiryMonad
 import ExtendedHarper.JacobiPointwiseIDS
 import ExtendedHarper.ContinuousCircleJacobi
-import Mathlib.MeasureTheory.Measure.GiryMonad
 
 /-! The pointwise finite-volume IDS limit for a continuous real Jacobi family:
 the compression error depends only on the two boundary strips, so zeros of
@@ -112,8 +112,6 @@ theorem finiteJacobi_power_error (J : RowOperator) (hJ : IsSelfAdjoint J) (a b :
         (by positivity [le_trans (norm_nonneg _) hM])
     _ = _ := by ring
 
-
-
 private theorem circleRow_pow_shift (α : ℝ) (a b : C(𝕋,ℝ)) (φ : AddCircle PhasePeriod)
     (m : ℤ) (k : ℕ) :
     (continuousCircleJacobi α a b (φ+longitudinalRotation α m))^k * longitudinalShift m =
@@ -137,9 +135,7 @@ theorem circleRow_pow_diagonal_rotate (α : ℝ) (a b : C(𝕋,ℝ))
   rw [hs,longitudinalShift_apply,zero_add] at h
   exact h.symm
 
-
-
-/-- Spectral probability at site zero of an actual sampled row. -/
+/-- Spectral probability at site zero of a sampled row. -/
 def continuousCircleRowMeasure (α : ℝ) (a b : C(𝕋,ℝ)) (φ : 𝕋) : Measure ℝ :=
   rowEnergyMeasure (continuousCircleJacobi α a b φ) (continuousCircleJacobi_selfAdjoint α a b φ)
 
@@ -297,10 +293,8 @@ private theorem continuousCircleEmpirical_dist (α : ℝ) (a b : C(𝕋,ℝ)) (�
     _ ≤ ∑ _ : Fin N, ε := Finset.sum_le_sum fun i _ => hh i
     _ = ε*(N : ℝ) := by simp [mul_comm]
 
-
-
 /-- Pointwise weak convergence of the finite Dirichlet empirical
-distribution to the Haar mean of the actual site spectral probabilities. -/
+distribution to the Haar mean of the site spectral probabilities. -/
 theorem tendsto_continuousCircleEmpirical (α : ℝ) (hα : Irrational α)
     (a b : C(𝕋,ℝ)) (φ : 𝕋) (f : ℝ → ℝ) (hf : Continuous f) :
     Tendsto (fun N => continuousCircleEmpiricalTest α a b N f φ) atTop
@@ -345,7 +339,7 @@ theorem tendsto_continuousCircleEmpirical (α : ℝ) (hα : Irrational α)
 def continuousCircleIDS (α : ℝ) (a b : C(𝕋,ℝ)) (E : ℝ) : ℝ :=
   ∫ θ, (continuousCircleRowMeasure α a b θ).real (Iic E) ∂μ₀
 
-/-- The normalized count of actual finite-volume eigenvalues at or below E. -/
+/-- The normalized count of finite-volume eigenvalues at or below E. -/
 def continuousCircleEmpiricalBelow (α : ℝ) (a b : C(𝕋,ℝ)) (N : ℕ) (E : ℝ) (φ : 𝕋) : ℝ :=
   continuousCircleEmpiricalTest α a b N (fun e => if e ≤ E then 1 else 0) φ
 
@@ -392,7 +386,7 @@ private theorem continuousCircle_cutoff_integral (α : ℝ) (a b : C(𝕋,ℝ)) 
   rw [integral_congr_ae he]
   simp [f,ν,integral_indicator measurableSet_Iic,Measure.real_def]
 
-/-- At every phase, the actual finite-volume eigenvalue counts converge
+/-- At every phase, the finite-volume eigenvalue counts converge
 at a gap energy, with no uncut-orbit hypothesis. -/
 theorem tendsto_continuousCircleEmpiricalBelow_of_gap (α : ℝ) (hα : Irrational α)
     (a b : C(𝕋,ℝ)) (φ : 𝕋) {l E r : ℝ} (hl : l < E) (hr : E < r)
@@ -450,9 +444,6 @@ theorem tendsto_continuousCircleEmpiricalBelow_of_resolvent (α : ℝ) (hα : Ir
   rw [← continuousCircleJacobi_spectrum_eq α hα a b θ 0]
   exact (spectrum.algebraMap_mem_iff ℂ (R := ℝ) (A := RowOperator)
     (a := continuousCircleJacobi α a b θ) (r := e)).mpr hsp
-
-#print axioms tendsto_continuousCircleEmpirical
-#print axioms tendsto_continuousCircleEmpiricalBelow_of_gap
 
 /-- Strict-above eigenvalue count, with endpoint convention matching Sturm. -/
 def continuousCircleEmpiricalAbove (α : ℝ) (a b : C(𝕋,ℝ)) (N : ℕ) (E : ℝ) (φ : 𝕋) : ℝ :=
@@ -518,27 +509,6 @@ instance (α : ℝ) (a b : C(𝕋,ℝ)) : IsProbabilityMeasure (continuousCircle
   unfold continuousCircleDensity
   rw [Measure.bind_apply MeasurableSet.univ (measurable_continuousCircleRowMeasure α a b).aemeasurable]
   simp
-
-theorem continuousCircleIDS_eq_density_cdf (α : ℝ) (a b : C(𝕋,ℝ)) (E : ℝ) :
-    continuousCircleIDS α a b E = (continuousCircleDensity α a b).real (Iic E) := by
-  let F (φ : 𝕋) := (continuousCircleRowMeasure α a b φ).real (Iic E)
-  have hi : Integrable F μ₀ := by
-    apply (integrable_const (1 : ℝ)).mono' (measurable_continuousCircleRow_cdf α a b E).aestronglyMeasurable
-    filter_upwards [] with φ
-    change ‖((continuousCircleRowMeasure α a b φ) (Iic E)).toReal‖ ≤ 1
-    rw [Real.norm_of_nonneg ENNReal.toReal_nonneg]
-    exact (ENNReal.toReal_mono (by simp : (1 : ℝ≥0∞) ≠ ⊤)
-      (prob_le_one (s := Iic E))).trans_eq ENNReal.toReal_one
-  have hh : ENNReal.ofReal (∫ φ, F φ ∂μ₀) = continuousCircleDensity α a b (Iic E) := by
-    rw [ofReal_integral_eq_lintegral_ofReal hi (Eventually.of_forall fun _ => ENNReal.toReal_nonneg),
-      continuousCircleDensity,
-      Measure.bind_apply measurableSet_Iic (measurable_continuousCircleRowMeasure α a b).aemeasurable]
-    exact lintegral_congr fun _ => ENNReal.ofReal_toReal (measure_ne_top _ _)
-  have hnn : 0 ≤ ∫ φ, F φ ∂μ₀ := integral_nonneg fun _ => ENNReal.toReal_nonneg
-  have he : (ENNReal.ofReal (∫ φ, F φ ∂μ₀)).toReal =
-      (continuousCircleDensity α a b (Iic E)).toReal := congrArg ENNReal.toReal hh
-  rw [ENNReal.toReal_ofReal hnn] at he
-  exact he
 
 /-- For the physical samplers, the closed CDF is the plane IDS. -/
 theorem continuousCircleIDS_eastward (α : ℝ) (t : Hoppings) (E : ℝ) :
@@ -652,8 +622,4 @@ theorem continuousCircleEmpiricalAbove_eq_sturm (α : ℝ) (a b : C(𝕋,ℝ))
     (continuousCircleFiniteEigenvalues_multiset α a b N φ)
   simpa only [Multiset.map_map,Function.comp_def,Finset.sum] using h
 
-#print axioms tendsto_continuousCircleEmpiricalAbove_of_resolvent
-#print axioms continuousCircleIDS_eq_density_cdf
-#print axioms continuousCircleIDS_eastward
-#print axioms continuousCircleEmpiricalAbove_eq_sturm
 end ExtendedHarper

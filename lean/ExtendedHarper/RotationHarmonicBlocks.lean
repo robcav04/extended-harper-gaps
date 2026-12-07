@@ -1,6 +1,6 @@
+import Mathlib.NumberTheory.Harmonic.Bounds
 import ExtendedHarper.RotationPacking
 import ExtendedHarper.OrbitFourierTail
-import Mathlib.NumberTheory.Harmonic.Bounds
 
 /-! Summing the Fejér low modes through the exponential cutoff. The
 initial symmetric block uses Cauchy–Schwarz; the remaining blocks
@@ -125,8 +125,6 @@ theorem rational_approximant_fejer_low_modes (ω : ℝ) {a : ℤ} {q R : ℕ}
   exact mul_le_mul_of_nonneg_right hr
     (by linarith [Real.log_nonneg (show (1 : ℝ) ≤ (K : ℝ) by exact_mod_cast hK)])
 
-#print axioms rational_approximant_fejer_low_modes
-
 def fejerLowBudget (C : ℝ) (q R K : ℕ) : ℝ :=
   C * (Real.sqrt 2 * inverseSquareIntMass * (q/(R : ℝ)) +
       (16*(2+2*(q/(R : ℝ))^2*inverseSquareIntMass)/(q : ℝ)) * (1+Real.log K))
@@ -150,5 +148,4 @@ theorem rational_approximant_fejer_coeff_sum {f : PhaseCircle → ℂ}
       rw [← Finset.mul_sum,fejerLowBudget]
       exact mul_le_mul_of_nonneg_left (rational_approximant_fejer_low_modes ω hq hR hc hω K hK) hC0
 
-#print axioms rational_approximant_fejer_coeff_sum
 end ExtendedHarper

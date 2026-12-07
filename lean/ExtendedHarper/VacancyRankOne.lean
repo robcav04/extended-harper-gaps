@@ -49,5 +49,4 @@ theorem vacancyMode_unitForce_iff {L : V ≃ₗ[ℂ] V} {site : V →ₗ[ℂ] �
 
 end
 
-#print axioms vacancyMode_unitForce_iff
 end ExtendedHarper

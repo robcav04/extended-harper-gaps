@@ -193,6 +193,4 @@ theorem realJacobiTwist_det_zero_of_eigenwrap (q : ℕ) (hq : 0 < q) (r V : ℤ 
   by_contra hn
   exact hfn (Matrix.eq_zero_of_mulVec_eq_zero hn hker)
 
-#print axioms realJacobiTwist_det_zero_of_eigenwrap
-
 end ExtendedHarper
