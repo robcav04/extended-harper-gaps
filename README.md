@@ -1,7 +1,7 @@
-# Which gaps open in the extended Harper lattice?
+# The Dry Martini Problem in the Extended Harper’s Model
 
 This repository contains the paper
-[*Which gaps open in the extended Harper lattice?*](manuscript.pdf)
+[*The Dry Martini Problem in the Extended Harper’s Model*](manuscript.pdf)
 (6 December 2026) and its Lean 4 formalisation, built on Mathlib. Every numbered
 result of the paper, with the assertions of its examples and remarks, is stated in
 Lean and proved by the paper's own argument. The published theorems that the proofs
