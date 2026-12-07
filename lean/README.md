@@ -1,7 +1,7 @@
 # Lean formalisation
 
 A Lean 4 formalisation, built on Mathlib, of every numbered result of the paper
-[*Which gaps open in the extended Harper lattice?*](../manuscript.pdf),
+[*The Dry Martini Problem in the Extended Harper’s Model*](../manuscript.pdf),
 proved by the paper's own arguments. The whole library builds with no `sorry`, and
 no declaration in it depends on an axiom beyond `propext`, `Classical.choice` and
 `Quot.sound`.
